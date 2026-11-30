@@ -1,0 +1,31 @@
+# Cabeceras que añade Cloudflare Pages a lo que sirve.
+#
+# OJO: este archivo lo lee Cloudflare. Netlify tiene su propio formato y solo
+# admite rutas, no direcciones completas, así que si algún día se despliega
+# allí (el gemelo de `netlify/`) estas reglas se ignoran. No pasa nada: son
+# para un problema que solo existe en Cloudflare.
+
+# ---------------------------------------------------------------------------
+# Que Google NO indexe la dirección provisional de Cloudflare.
+#
+# El sitio vive en isitlate.app, pero sigue estando accesible en
+# istlate.pages.dev y en una dirección por cada despliegue
+# (abc123.istlate.pages.dev). Si Google indexa esas, acabamos con el mismo
+# contenido en varias direcciones compitiendo entre ellas: la autoridad se
+# reparte, y puede salir en los resultados la provisional en vez del dominio
+# bueno.
+#
+# index.html ya traía una etiqueta `noindex`, pero se quitaba sola en cuanto
+# SITE_URL apuntó al dominio propio, y esa misma construcción es la que se
+# sirve TAMBIÉN en pages.dev. O sea: al poner el dominio, pages.dev se quedó
+# sin protección. Esto lo arregla por dirección y no por construcción, que es
+# lo correcto: la misma web, servida en una dirección u otra, responde
+# distinto.
+#
+# `:project` y `:version` son comodines de Cloudflare: valen para el proyecto
+# y para cada despliegue concreto.
+https://:project.pages.dev/*
+  X-Robots-Tag: noindex
+
+https://:version.:project.pages.dev/*
+  X-Robots-Tag: noindex

@@ -456,6 +456,14 @@ comprobar('el servidor no usa nunca el estado 502',
   !/,\s*502\b/.test(sinComentarios(servicio)) && !/status:\s*502\b/.test(sinComentarios(funcion)),
   'ha vuelto un 502: Cloudflare se comerá la respuesta')
 
+// La dirección provisional de Cloudflare no puede competir en Google con el
+// dominio bueno. La etiqueta de index.html no sirve: desaparece al poner
+// SITE_URL, y esa misma construcción es la que se sirve en pages.dev.
+const cabeceras = leer('public/_headers')
+comprobar('pages.dev se sirve con noindex',
+  /:project\.pages\.dev/.test(cabeceras) && /X-Robots-Tag:\s*noindex/i.test(cabeceras),
+  'falta el noindex por dirección en public/_headers')
+
 comprobar('los datos de ejemplo NO tapan fallos en producción',
   /OFFLINE_FALLBACK = Boolean\(import\.meta\.env\?\.DEV\)/.test(clienteApi),
   'OFFLINE_FALLBACK vuelve a estar activo en producción')
