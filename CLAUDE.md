@@ -1,0 +1,52 @@
+# IsItLate? — normas del proyecto
+
+## 1. Cada llamada a /api/flight cuesta dinero de verdad
+
+El plan de AeroDataBox da **5.000 unidades al mes**. Una búsqueda gasta
+**entre 4 y 10**. O sea que el mes entero son unas **800 búsquedas**.
+
+El 28/11/2026 se agotó la cuota del mes y la web se quedó sin datos. La causa
+principal no fue el tráfico: fueron bucles de comprobación que llamaban a
+`/api/flight` cada 10 segundos para ver si un despliegue había entrado. Tres
+bucles, más de 180 unidades apuntadas en una tarde.
+
+**Normas, sin excepción:**
+
+- **Para saber si un despliegue ha entrado, mirar `/version.json`.** Es un
+  archivo estático, es gratis y trae el commit desplegado. **Nunca** llamar a
+  `/api/flight` para eso.
+- **Una sola búsqueda real por despliegue** al verificar, no varias.
+- Abrir `/vuelo/XXXX` en un navegador **ejecuta una búsqueda real**. Cuenta.
+- Nada de bucles contra la API. Si hace falta esperar, se espera mirando
+  `/version.json`.
+
+## 2. La web no miente nunca
+
+Dos fallos graves han salido de romper esto, y los dos llegaron a usuarios:
+
+- Un fallo del servidor enseñaba un **vuelo de ejemplo** como si fuera el
+  buscado (`OFFLINE_FALLBACK`, ahora solo en desarrollo).
+- Un formulario de email **tiraba los correos a la basura** diciendo que
+  apuntaba a la gente (`LISTA_ESPERA_ACTIVA`, apagado hasta que envíe).
+
+Si algo no funciona, se dice. Preferimos un error honesto a un dato inventado.
+Antes de enseñar una función, comprobar que hace lo que dice.
+
+## 3. Nunca devolver un 502
+
+Cloudflare **destruye el cuerpo de cualquier respuesta 502** y la sustituye
+por su página de texto plano, sin cabeceras. El navegador no la puede leer.
+Para «el proveedor falla» se usa **503**. Hay comprobación que lo impide.
+
+## 4. Antes de subir
+
+`npm run check` (97 comprobaciones) y `npm run build`. Y si el cambio se ve
+en pantalla, **mirarlo en un navegador antes de decir que funciona**.
+
+Cloudflare despliega desde la rama **`main`**. Un push a la rama de trabajo
+no publica nada.
+
+## 5. Lenguaje
+
+El código, los comentarios y los mensajes de commit van **en español**. El
+dueño no es programador: los comentarios explican *por qué*, no *qué*.

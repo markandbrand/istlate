@@ -31,6 +31,13 @@ export default function SiteFooter() {
       >
         {t.footerPrivacy}
       </a>
+      <span aria-hidden="true">·</span>
+      <a
+        href={locale === 'en' ? '/legal-notice' : '/aviso-legal'}
+        className="underline underline-offset-2 hover:text-blue"
+      >
+        {t.footerTerms}
+      </a>
     </footer>
   )
 }

@@ -1,5 +1,5 @@
 import { FORMATTERS } from './format.js'
-import { LEGAL, LEGAL_COMPLETO } from '../data/legal.js'
+import { LEGAL, LEGAL_COMPLETO, LISTA_ESPERA_ACTIVA } from '../data/legal.js'
 
 const f = FORMATTERS.es
 
@@ -25,51 +25,150 @@ export default {
       },
       {
         h: 'Qué recogemos',
+        body: LISTA_ESPERA_ACTIVA
+          ? ['Solo lo que nos dejas en el formulario, y nada más:']
+          : [
+              'Ahora mismo, nada que te identifique. No hay registro, no hay cuentas y no hay formularios: entras, escribes un número de vuelo y te vas.',
+              'Si algún día añadimos una lista de correo, esta página lo dirá antes de que puedas apuntarte.',
+            ],
+        list: LISTA_ESPERA_ACTIVA
+          ? [
+              'Tu dirección de email.',
+              'Si aceptaste recibir además consejos y recomendaciones, o no.',
+              'La fecha y hora en que lo aceptaste, y el idioma en que navegabas.',
+            ]
+          : null,
+      },
+      {
+        h: 'Qué pasa cuando buscas un vuelo',
         body: [
-          'Solo lo que nos dejas en el formulario, y nada más:',
-        ],
-        list: [
-          'Tu dirección de email.',
-          'Si aceptaste recibir además consejos y recomendaciones, o no.',
-          'La fecha y hora en que lo aceptaste, y el idioma en que navegabas.',
+          'Tu dirección IP se usa durante unos segundos para evitar que alguien machaque la web con búsquedas automáticas. No se guarda en ninguna base de datos ni se asocia a lo que buscaste.',
+          'El número de vuelo viaja a nuestro proveedor de datos aeronáuticos para poder consultarlo. Él no recibe absolutamente nada sobre ti: le preguntamos por aviones, no por personas.',
+          'Guardamos las horas de ese vuelo en nuestra base de datos para poder medir si acertamos más que la aerolínea. Son datos públicos del vuelo —a qué hora salió, a qué hora llegó— y no van unidos a ninguna persona: es imposible saber quién lo consultó.',
         ],
       },
       {
-        h: 'Lo que NO recogemos',
+        h: 'Lo que NO hacemos',
         body: [
-          'No usamos cookies de seguimiento, ni analítica, ni pixeles de redes sociales. No sabemos quién eres cuando entras ni te seguimos por otras webs.',
-          'Los números de vuelo que consultas no se asocian a ninguna persona: se usan para hacer la consulta y no se guardan junto a tu email.',
-          'Guardamos en tu navegador el idioma que elegiste, para no volver a preguntártelo. Eso no sale de tu dispositivo y no identifica a nadie, por lo que no requiere consentimiento.',
+          'No usamos cookies. Ni de seguimiento, ni de analítica, ni pixeles de redes sociales. Por eso no verás ningún cartel pidiéndote permiso para nada: no hay nada que permitir.',
+          'No sabemos quién eres cuando entras y no te seguimos por otras webs.',
+          'Guardamos en tu navegador el idioma que elegiste, para no volver a preguntártelo. Eso no sale de tu dispositivo, no identifica a nadie y por eso no necesita consentimiento.',
         ],
       },
       {
-        h: 'Para qué los usamos',
+        h: 'Dónde está alojada la web',
         body: [
-          'Para avisarte cuando la web esté lista con datos reales, que es lo que pediste al dejarnos el email.',
-          'Y, solo si marcaste la casilla, para enviarte consejos de vuelo y alguna recomendación ocasional. Son dos permisos distintos: puedes tener el primero sin el segundo.',
-          'La base legal de ambos es tu consentimiento, y puedes retirarlo cuando quieras.',
+          'En Cloudflare, una empresa estadounidense con servidores repartidos por el mundo, que actúa como encargada del tratamiento. Las transferencias fuera del Espacio Económico Europeo se amparan en las cláusulas contractuales tipo aprobadas por la Comisión Europea.',
+          'Cloudflare ve las conexiones a la web, como cualquier alojamiento. No le damos ningún dato personal nuestro ni tuyo más allá de eso.',
         ],
       },
       {
-        h: 'Cuánto tiempo los guardamos',
-        body: [
-          'Hasta que te des de baja o nos pidas que los borremos. Si el proyecto no sale adelante, los eliminamos y te lo comunicamos antes.',
-        ],
+        h: 'Cuánto tiempo guardamos las cosas',
+        body: LISTA_ESPERA_ACTIVA
+          ? [
+              'Tu email, hasta que te des de baja o nos pidas que lo borremos. Si el proyecto no sale adelante, lo eliminamos y te lo comunicamos antes.',
+              'Los datos de vuelos no caducan, pero tampoco identifican a nadie.',
+            ]
+          : [
+              'De ti, nada, porque no guardamos nada tuyo.',
+              'Los datos de vuelos se conservan para medir nuestro acierto, y no identifican a nadie.',
+            ],
       },
       {
         h: 'Con quién los compartimos',
-        body: [
-          `Con nuestro proveedor de correo, ${LEGAL.proveedorEmail || '[COMPLETAR cuando se contrate]'}, que los trata por cuenta nuestra y solo para enviarte los emails que aceptaste.`,
-          'Con nadie más. No vendemos ni cedemos datos a terceros.',
-          'El proveedor de datos de vuelo no recibe ningún dato tuyo: le preguntamos por números de vuelo, no por personas.',
-        ],
+        body: LISTA_ESPERA_ACTIVA
+          ? [
+              `Con nuestro proveedor de correo, ${LEGAL.proveedorEmail || '[COMPLETAR cuando se contrate]'}, que los trata por cuenta nuestra y solo para enviarte los emails que aceptaste.`,
+              'Con nadie más. No vendemos ni cedemos datos a terceros.',
+            ]
+          : [
+              'Con nadie. No vendemos ni cedemos datos, entre otras cosas porque no tenemos ninguno que vender.',
+            ],
       },
       {
         h: 'Tus derechos',
         body: [
           'Puedes pedirnos acceder a tus datos, rectificarlos, suprimirlos, oponerte al tratamiento, limitarlo o llevártelos a otro sitio. Basta con escribirnos al email de arriba.',
-          'Todos los correos que te enviemos llevarán un enlace para darte de baja en un clic.',
+          'Si algún día te apuntas a nuestros correos, todos llevarán un enlace para darte de baja en un clic.',
           'Y si crees que no lo hemos hecho bien, puedes reclamar ante la Agencia Española de Protección de Datos (aepd.es).',
+        ],
+      },
+    ],
+  },
+
+  /**
+   * Aviso legal y condiciones de uso.
+   *
+   * Lo exige la LSSI en cuanto una web tiene actividad económica, y esta va a
+   * tenerla por afiliación. Pero la sección que de verdad importa es la de
+   * responsabilidad: esta web da ESTIMACIONES sobre vuelos, y alguien puede
+   * perder uno. Decir con todas las letras que la fuente oficial es la
+   * aerolínea no es letra pequeña para escaquearse: es exactamente lo que
+   * hay que decirle a la gente para que no se fíe más de la cuenta.
+   */
+  terms: {
+    title: 'Aviso legal y condiciones de uso',
+    updated: 'Última actualización:',
+    draftTitle: 'Borrador sin completar',
+    draftBody:
+      'Faltan los datos del titular en src/data/legal.js. Esta página no debe publicarse así.',
+    sections: [
+      {
+        h: 'Quién está detrás de esta web',
+        body: [
+          `Esta web, isitlate.app, es responsabilidad de ${LEGAL.titular || '[COMPLETAR]'}, con NIF ${LEGAL.nif || '[COMPLETAR]'} y domicilio en ${LEGAL.direccion || '[COMPLETAR]'}.`,
+          `Para cualquier cosa: ${LEGAL.email || '[COMPLETAR]'}.`,
+        ],
+      },
+      {
+        h: 'Qué es IsItLate? y, sobre todo, qué no es',
+        body: [
+          'Es un servicio gratuito que lee datos públicos de vuelos y te los cuenta en lenguaje normal, con una estimación propia de a qué hora va a pasar lo que tenga que pasar.',
+          'NO es una fuente oficial. La información oficial de tu vuelo la tienen tu aerolínea y tu aeropuerto, y es la que manda siempre.',
+          'Nuestras predicciones son cálculos. A veces acertamos más que la aerolínea, que es justo la gracia, y a veces nos equivocamos.',
+        ],
+      },
+      {
+        h: 'Esto es importante: no te quedes solo con lo que te digamos',
+        body: [
+          'No tomes la decisión de a qué hora salir de casa, ni ninguna otra que te pueda costar un vuelo, basándote únicamente en lo que leas aquí.',
+          'Confirma siempre con tu aerolínea antes de moverte. Si lo que dice la aerolínea y lo que decimos nosotros no coinciden, haz caso a la aerolínea.',
+        ],
+      },
+      {
+        h: 'De dónde salen los datos',
+        body: [
+          'Los datos de vuelo proceden de AeroDataBox. No controlamos su exactitud, su disponibilidad ni cuándo se actualizan, y puede haber errores, huecos o retrasos en la información.',
+          'Las horas de ir al aeropuerto o salir de casa que sugerimos son orientativas y están calculadas con medias, no con tu aeropuerto, tu día ni tu cola de seguridad concreta.',
+        ],
+      },
+      {
+        h: 'Responsabilidad',
+        body: [
+          'El servicio se ofrece gratis y tal como está, sin garantía de que funcione siempre, de que esté disponible ni de que acierte.',
+          'No respondemos de los daños o perjuicios derivados de decisiones tomadas a partir de la información de esta web, ni de interrupciones del servicio o fallos del proveedor de datos.',
+          'Esto no limita las responsabilidades que la ley no permite limitar, ni los derechos que te correspondan como consumidor.',
+        ],
+      },
+      {
+        h: 'Enlaces a otras webs y comisiones',
+        body: [
+          'Esta web puede incluir enlaces a servicios de terceros (reclamaciones de compensación, alojamiento, tarjetas de datos y similares). Cuando sea así, algunos de esos enlaces pueden ser de afiliación: si contratas algo a través de ellos, nosotros cobramos una comisión y tú no pagas de más.',
+          'Lo decimos porque hay que decirlo y porque es lo justo: esa comisión no cambia ni una coma de lo que te contamos sobre tu vuelo. Si tu vuelo va bien, te diremos que va bien aunque no cobremos nada.',
+          'No respondemos de lo que haya en esas webs de terceros, que tienen sus propias condiciones.',
+        ],
+      },
+      {
+        h: 'Propiedad intelectual',
+        body: [
+          'Los textos, el diseño y el código de esta web son de su titular. Los datos de vuelo pertenecen a su fuente.',
+          'Puedes compartir los enlaces libremente, faltaría más: están hechos para eso.',
+        ],
+      },
+      {
+        h: 'Ley aplicable',
+        body: [
+          'Estas condiciones se rigen por la legislación española.',
         ],
       },
     ],
@@ -145,6 +244,7 @@ export default {
     footer: 'IsItLate? — demo con datos de ejemplo · sin conexión a proveedores de vuelo reales todavía',
     footerLive: 'IsItLate? · Datos de vuelo de AeroDataBox',
     footerPrivacy: 'Política de privacidad',
+    footerTerms: 'Aviso legal',
     years: (n) => `${n.toLocaleString('es-ES')} años`,
   },
 

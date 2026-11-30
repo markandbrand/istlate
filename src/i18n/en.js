@@ -1,5 +1,5 @@
 import { FORMATTERS } from './format.js'
-import { LEGAL, LEGAL_COMPLETO } from '../data/legal.js'
+import { LEGAL, LEGAL_COMPLETO, LISTA_ESPERA_ACTIVA } from '../data/legal.js'
 
 const f = FORMATTERS.en
 
@@ -19,56 +19,146 @@ export default {
       {
         h: 'Who handles your data',
         body: [
-          `Controller: ${LEGAL.titular || '[FILL IN: name or company]'} (tax ID ${LEGAL.nif || '[FILL IN]'}), registered at ${LEGAL.direccion || '[FILL IN]'}.`,
-          `Write to us at ${LEGAL.email || '[FILL IN: contact email]'} about anything to do with your data.`,
+          `Controller: ${LEGAL.titular || '[TO BE COMPLETED: name or company]'} (tax ID ${LEGAL.nif || '[TO BE COMPLETED]'}), registered at ${LEGAL.direccion || '[TO BE COMPLETED]'}.`,
+          `Write to ${LEGAL.email || '[TO BE COMPLETED: contact email]'} about anything to do with your data.`,
         ],
       },
       {
         h: 'What we collect',
-        body: ['Only what you type into the form, and nothing else:'],
-        list: [
-          'Your email address.',
-          'Whether you opted in to tips and recommendations, or not.',
-          'When you opted in, and the language you were browsing in.',
+        body: LISTA_ESPERA_ACTIVA
+          ? ['Only what you type into the form, and nothing else:']
+          : [
+              'Right now, nothing that identifies you. No sign-up, no accounts, no forms: you arrive, you type a flight number, you leave.',
+              'If we ever add a mailing list, this page will say so before you can join it.',
+            ],
+        list: LISTA_ESPERA_ACTIVA
+          ? [
+              'Your email address.',
+              'Whether you also agreed to receive tips and recommendations.',
+              'The date and time you agreed, and the language you were browsing in.',
+            ]
+          : null,
+      },
+      {
+        h: 'What happens when you look up a flight',
+        body: [
+          'Your IP address is used for a few seconds to stop anyone hammering the site with automated searches. It is not stored in any database and is never linked to what you searched for.',
+          'The flight number travels to our aviation data provider so we can look it up. They receive absolutely nothing about you: we ask them about aircraft, not about people.',
+          'We store that flight\u2019s times in our own database so we can measure whether we beat the airline. Those are public facts about the flight \u2014 when it left, when it landed \u2014 and they are not attached to any person: there is no way to tell who looked it up.',
         ],
       },
       {
-        h: "What we don't collect",
+        h: 'What we do NOT do',
         body: [
-          'No tracking cookies, no analytics, no social media pixels. We do not know who you are when you arrive and we do not follow you around the web.',
-          'The flight numbers you look up are not tied to any person: we use them to make the query and never store them next to your email.',
-          'We keep your language choice in your browser so we do not have to ask twice. That never leaves your device and identifies nobody.',
+          'We use no cookies. No tracking, no analytics, no social media pixels. That is why you will never see a banner asking your permission for anything: there is nothing to permit.',
+          'We do not know who you are when you arrive, and we do not follow you around other websites.',
+          'We keep the language you picked in your own browser so we do not have to ask again. It never leaves your device, identifies nobody, and therefore needs no consent.',
         ],
       },
       {
-        h: 'What we use it for',
+        h: 'Where the site is hosted',
         body: [
-          'To let you know when the site goes live with real data, which is what you asked for.',
-          'And, only if you ticked the box, to send you flight tips and the occasional recommendation. They are two separate permissions: you can have the first without the second.',
-          'The legal basis for both is your consent, and you can withdraw it whenever you want.',
+          'On Cloudflare, a United States company with servers around the world, acting as our processor. Transfers outside the European Economic Area rely on the standard contractual clauses approved by the European Commission.',
+          'Cloudflare sees connections to the site, as any host would. We give them no personal data about you or us beyond that.',
         ],
       },
       {
-        h: 'How long we keep it',
-        body: [
-          'Until you unsubscribe or ask us to delete it. If the project does not go ahead, we delete everything and tell you first.',
-        ],
+        h: 'How long we keep things',
+        body: LISTA_ESPERA_ACTIVA
+          ? [
+              'Your email, until you unsubscribe or ask us to delete it. If the project does not go ahead, we delete it and tell you first.',
+              'Flight data does not expire, but it identifies nobody either.',
+            ]
+          : [
+              'Of yours, nothing, because we keep nothing of yours.',
+              'Flight data is kept so we can measure how often we are right, and it identifies nobody.',
+            ],
       },
       {
-        h: 'Who we share it with',
-        body: [
-          `Our email provider, ${LEGAL.proveedorEmail || '[FILL IN once hired]'}, which processes it on our behalf and only to send the emails you agreed to.`,
-          'Nobody else. We do not sell or hand over data to third parties.',
-          'The flight data provider receives nothing about you: we ask it about flight numbers, not about people.',
-        ],
+        h: 'Who we share them with',
+        body: LISTA_ESPERA_ACTIVA
+          ? [
+              `With our email provider, ${LEGAL.proveedorEmail || '[TO BE COMPLETED once contracted]'}, who handles them on our behalf and only to send you the emails you agreed to.`,
+              'With nobody else. We do not sell or hand over data to third parties.',
+            ]
+          : [
+              'With nobody. We do not sell or hand over data, not least because we have none to sell.',
+            ],
       },
       {
         h: 'Your rights',
         body: [
-          'You can ask us to access, correct, delete, restrict or port your data, or object to us processing it. Just email the address above.',
-          'Every email we send carries a one-click unsubscribe link.',
+          'You can ask us to access, correct, delete, object to, restrict or port your data. Just write to the address above.',
+          'If you ever join our emails, every one of them will carry a one-click unsubscribe link.',
           'And if you think we have got it wrong, you can complain to the Spanish Data Protection Agency (aepd.es).',
         ],
+      },
+    ],
+  },
+
+  /** Legal notice and terms of use. See the Spanish file for the reasoning. */
+  terms: {
+    title: 'Legal notice and terms of use',
+    updated: 'Last updated:',
+    draftTitle: 'Unfinished draft',
+    draftBody:
+      'The owner details are missing from src/data/legal.js. This page should not be published like this.',
+    sections: [
+      {
+        h: 'Who is behind this site',
+        body: [
+          `This site, isitlate.app, is run by ${LEGAL.titular || '[TO BE COMPLETED]'}, tax ID ${LEGAL.nif || '[TO BE COMPLETED]'}, registered at ${LEGAL.direccion || '[TO BE COMPLETED]'}.`,
+          `For anything at all: ${LEGAL.email || '[TO BE COMPLETED]'}.`,
+        ],
+      },
+      {
+        h: 'What IsItLate? is, and above all what it is not',
+        body: [
+          'It is a free service that reads public flight data and tells you about it in plain language, with our own estimate of when things will actually happen.',
+          'It is NOT an official source. The official information about your flight belongs to your airline and your airport, and theirs is the one that counts.',
+          'Our predictions are calculations. Sometimes we beat the airline, which is rather the point, and sometimes we are wrong.',
+        ],
+      },
+      {
+        h: 'This matters: do not rely on us alone',
+        body: [
+          'Do not decide when to leave home, or anything else that could cost you a flight, on the basis of what you read here alone.',
+          'Always confirm with your airline before you travel. If the airline and we disagree, believe the airline.',
+        ],
+      },
+      {
+        h: 'Where the data comes from',
+        body: [
+          'Flight data comes from AeroDataBox. We do not control its accuracy, its availability or how often it updates, and there may be errors, gaps or delays in it.',
+          'The times we suggest for leaving home or heading to the airport are indicative and based on averages, not on your airport, your day or your particular security queue.',
+        ],
+      },
+      {
+        h: 'Liability',
+        body: [
+          'The service is free and provided as is, with no guarantee that it will always work, always be available, or always be right.',
+          'We are not liable for loss or damage arising from decisions taken on the basis of information on this site, nor for service interruptions or failures of the data provider.',
+          'None of this limits liability that the law does not allow to be limited, nor any rights you have as a consumer.',
+        ],
+      },
+      {
+        h: 'Links to other sites and commissions',
+        body: [
+          'This site may link to third-party services (delay compensation claims, hotels, data SIMs and the like). Where it does, some of those links may be affiliate links: if you buy something through them we earn a commission and you pay no more than you otherwise would.',
+          'We say so because we must and because it is fair: that commission changes nothing about what we tell you regarding your flight. If your flight is fine, we will say it is fine, even though we earn nothing.',
+          'We are not responsible for what is on those third-party sites, which have their own terms.',
+        ],
+      },
+      {
+        h: 'Intellectual property',
+        body: [
+          'The text, design and code of this site belong to its owner. Flight data belongs to its source.',
+          'Share the links freely, of course: that is what they are for.',
+        ],
+      },
+      {
+        h: 'Governing law',
+        body: ['These terms are governed by Spanish law.'],
       },
     ],
   },
@@ -141,6 +231,7 @@ export default {
     footer: 'IsItLate? — demo on sample data · not wired up to a live flight provider yet',
     footerLive: 'IsItLate? · Flight data by AeroDataBox',
     footerPrivacy: 'Privacy policy',
+    footerTerms: 'Legal notice',
     years: (n) => `${n.toLocaleString('en-US')} yrs`,
   },
 

@@ -60,6 +60,39 @@ function siteUrl(env) {
 }
 
 /**
+ * Escribe /version.json con la versión desplegada.
+ *
+ * Existe por un motivo muy concreto y muy caro: para saber si un cambio ya
+ * estaba en el aire, se llamaba a /api/flight en bucle cada diez segundos.
+ * Cada una de esas llamadas gastaba unidades del proveedor —tres bucles el
+ * 28/11/2026 apuntaron más de 180— y acabó agotando la cuota del mes.
+ *
+ * Un archivo estático no gasta NADA. Es gratis mirarlo mil veces. A partir de
+ * ahora, para saber si un despliegue ha entrado se mira esto y nunca la API.
+ */
+function version(env) {
+  return {
+    name: 'isitlate-version',
+    apply: 'build',
+    async closeBundle() {
+      const { writeFile } = await import('node:fs/promises')
+      await writeFile(
+        'dist/version.json',
+        JSON.stringify(
+          {
+            commit: env.CF_PAGES_COMMIT_SHA || 'local',
+            rama: env.CF_PAGES_BRANCH || 'local',
+            construido: new Date().toISOString(),
+          },
+          null,
+          2,
+        ),
+      )
+    },
+  }
+}
+
+/**
  * Escribe sitemap.xml y le añade a robots.txt la línea que lo señala.
  *
  * Un sitemap es la lista de las páginas que queremos que Google mire. Aquí
@@ -85,13 +118,21 @@ function sitemap(env) {
         { ruta: '/', prioridad: '1.0', cambia: 'daily' },
         { ruta: '/privacidad', prioridad: '0.3', cambia: 'yearly', idioma: 'es' },
         { ruta: '/privacy', prioridad: '0.3', cambia: 'yearly', idioma: 'en' },
+        { ruta: '/aviso-legal', prioridad: '0.3', cambia: 'yearly', idioma: 'es' },
+        { ruta: '/legal-notice', prioridad: '0.3', cambia: 'yearly', idioma: 'en' },
       ]
-      const alternas = `    <xhtml:link rel="alternate" hreflang="es" href="${url}/privacidad" />
-    <xhtml:link rel="alternate" hreflang="en" href="${url}/privacy" />`
+      const parejas = {
+        '/privacidad': ['/privacidad', '/privacy'],
+        '/privacy': ['/privacidad', '/privacy'],
+        '/aviso-legal': ['/aviso-legal', '/legal-notice'],
+        '/legal-notice': ['/aviso-legal', '/legal-notice'],
+      }
+      const alternas = ([es, en]) => `    <xhtml:link rel="alternate" hreflang="es" href="${url}${es}" />
+    <xhtml:link rel="alternate" hreflang="en" href="${url}${en}" />`
       const cuerpo = paginas
         .map(({ ruta, prioridad, cambia, idioma }) => `  <url>
     <loc>${url}${ruta}</loc>
-${idioma ? `${alternas}\n` : ''}    <changefreq>${cambia}</changefreq>
+${idioma ? `${alternas(parejas[ruta])}\n` : ''}    <changefreq>${cambia}</changefreq>
     <priority>${prioridad}</priority>
   </url>`)
         .join('\n')
@@ -117,5 +158,5 @@ export default defineConfig(({ mode }) => {
   // El tercer argumento vacío carga TODAS las variables, no solo las VITE_*,
   // que es justo lo que queremos: la key nunca lleva ese prefijo.
   const env = loadEnv(mode, process.cwd(), '')
-  return { plugins: [react(), tailwindcss(), apiDev(env), siteUrl(env), sitemap(env)] }
+  return { plugins: [react(), tailwindcss(), apiDev(env), siteUrl(env), sitemap(env), version(env)] }
 })

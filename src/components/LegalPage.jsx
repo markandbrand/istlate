@@ -3,7 +3,10 @@ import { LEGAL, LEGAL_COMPLETO } from '../data/legal.js'
 import { useI18n } from '../i18n/index.jsx'
 
 /**
- * Política de privacidad.
+ * Páginas legales: política de privacidad y aviso legal.
+ *
+ * Las dos tienen la misma forma (título, fecha y una lista de apartados), así
+ * que las pinta el mismo componente y lo único que cambia es `doc`.
  *
  * Redactada sobre el RGPD y la LSSI, que es lo que aplica operando desde
  * España. NO sustituye a una revisión jurídica: cubre el caso concreto de esta
@@ -15,9 +18,9 @@ import { useI18n } from '../i18n/index.jsx'
  * pasado. Se fija una sola vez, de modo que si luego cambia de idioma con el
  * interruptor, se respeta.
  */
-export default function PrivacyPage({ forceLocale }) {
+export default function LegalPage({ forceLocale, doc = 'privacy' }) {
   const { copy, locale, setLocale } = useI18n()
-  const p = copy.privacy
+  const p = copy[doc]
 
   useEffect(() => {
     if (forceLocale && forceLocale !== locale) setLocale(forceLocale)

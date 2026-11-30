@@ -11,8 +11,8 @@ import SiteFooter from './components/SiteFooter.jsx'
 import { lookupFlight } from './data/flightApi.js'
 import { useI18n } from './i18n/index.jsx'
 import { isDemoRequested } from './lib/mode.js'
-import PrivacyPage from './components/PrivacyPage.jsx'
-import { LEGAL_COMPLETO } from './data/legal.js'
+import LegalPage from './components/LegalPage.jsx'
+import { LEGAL_COMPLETO, LISTA_ESPERA_ACTIVA } from './data/legal.js'
 import {
   codigoDeLaRuta,
   idiomaDeLaRuta as idiomaDeRutaDeVuelo,
@@ -20,8 +20,18 @@ import {
 } from './lib/rutas.js'
 import { fijarCanonical } from './lib/canonical.js'
 
-/** Rutas de la política de privacidad, una por idioma. */
-const RUTAS_PRIVACIDAD = { '/privacidad': 'es', '/privacy': 'en' }
+/**
+ * Páginas legales: qué documento y en qué idioma sirve cada ruta.
+ *
+ * La URL manda sobre el idioma porque es el enlace que alguien te ha pasado:
+ * quien abre /privacy espera leerla en inglés aunque navegue en español.
+ */
+const RUTAS_LEGALES = {
+  '/privacidad': { locale: 'es', doc: 'privacy' },
+  '/privacy': { locale: 'en', doc: 'privacy' },
+  '/aviso-legal': { locale: 'es', doc: 'terms' },
+  '/legal-notice': { locale: 'en', doc: 'terms' },
+}
 
 export default function App() {
   const { locale, setLocale, fixtures, demoCode } = useI18n()
@@ -132,14 +142,14 @@ export default function App() {
   // redirects del SPA ya mandan cualquier ruta a index.html, y aquí se decide
   // qué pintar.
   const ruta = typeof window !== 'undefined' ? window.location.pathname : ''
-  const idiomaDeLaRuta = RUTAS_PRIVACIDAD[ruta] ?? null
+  const paginaLegal = RUTAS_LEGALES[ruta] ?? null
 
-  if (idiomaDeLaRuta) {
+  if (paginaLegal) {
     return (
       <>
         <Sky />
         <div className="relative z-[2] mx-auto max-w-[900px] px-6">
-          <PrivacyPage forceLocale={idiomaDeLaRuta} />
+          <LegalPage forceLocale={paginaLegal.locale} doc={paginaLegal.doc} />
           <SiteFooter />
         </div>
       </>
@@ -173,7 +183,7 @@ export default function App() {
                 completa. Pedir un email sin un responsable identificado no es
                 legal, y es un fallo fácil de cometer al publicar con prisa: así
                 el formulario se enciende solo el día que se rellena legal.js. */}
-            {flight && !loading && !error && LEGAL_COMPLETO && <Waitlist />}
+            {flight && !loading && !error && LEGAL_COMPLETO && LISTA_ESPERA_ACTIVA && <Waitlist />}
           </section>
         )}
 
