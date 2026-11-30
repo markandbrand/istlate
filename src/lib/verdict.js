@@ -59,6 +59,33 @@ export function minutesBetween(from, to) {
 }
 
 /**
+ * Diferencia CON SIGNO entre dos horas "hh:mm", en minutos.
+ *
+ * Cuándo usar cuál, porque confundirlas ya ha costado un fallo en producción:
+ *
+ *   - `minutesBetween` para una DURACIÓN, donde cruzar la medianoche es
+ *     normal y el resultado nunca puede ser negativo (lo que dura un vuelo,
+ *     cuánto lleva volando).
+ *   - `diferenciaConSigno` para comparar DOS MOMENTOS, donde "antes" es una
+ *     respuesta posible y hay que poder decirlo.
+ *
+ * Una diferencia de más de 12 horas es, en realidad, el pasado.
+ *
+ * El fallo: el 30/11/2026 el IB325 a Nueva York tenía llegada prevista 53
+ * minutos ANTES de la hora de la aerolínea, y la web decía que llegaba
+ * "1387 minutos más tarde" (1440 - 53). Estaba escrita dos veces en otros
+ * archivos y aquí, que es donde hacía falta, no estaba.
+ */
+export function diferenciaConSigno(desde, hasta) {
+  if (!desde || !hasta) return null
+  const aMin = (t) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5))
+  let diff = aMin(hasta) - aMin(desde)
+  if (diff > 720) diff -= 1440
+  if (diff < -720) diff += 1440
+  return diff
+}
+
+/**
  * Compensación del reglamento (CE) 261/2004 por tramos de distancia.
  * Solo aplica en Europa: Estados Unidos no tiene equivalente, y por eso el
  * panel en inglés habla del reembolso automático del DOT en su lugar.
@@ -98,7 +125,9 @@ function predictedDelay(flight) {
   const { revised, scheduled, predicted } = flight.arrival ?? {}
   const referencia = revised ?? scheduled
   if (!referencia || !predicted) return 0
-  return Math.max(0, minutesBetween(referencia, predicted) ?? 0)
+  // Con signo: si predecimos que llega ANTES que la aerolínea, eso no es un
+  // retraso de 1387 minutos, es llegar pronto. Se queda en 0.
+  return Math.max(0, diferenciaConSigno(referencia, predicted) ?? 0)
 }
 
 /** Tramos que el avión aún tiene que volar antes de venir a por ti. */

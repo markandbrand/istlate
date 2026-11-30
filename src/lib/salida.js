@@ -15,20 +15,13 @@
  * recalcula sola**. No es un folleto, es una respuesta a tu vuelo concreto.
  */
 import { antelacionEn } from '../data/airports.js'
-import { minusMinutes, effectiveDeparture } from './verdict.js'
+import { minusMinutes, effectiveDeparture, diferenciaConSigno } from './verdict.js'
 
 /** Por debajo de esto, decirle "sal ya" en vez de darle una hora. */
 const YA_MIN = 10
 
 /** Diferencia con signo entre dos horas "hh:mm", en minutos. */
-function diferenciaConSigno(desde, hasta) {
-  if (!desde || !hasta) return null
-  const aMin = (t) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5))
-  let diff = aMin(hasta) - aMin(desde)
-  if (diff > 720) diff -= 1440
-  if (diff < -720) diff += 1440
-  return diff
-}
+// La definición vive en verdict.js: una sola, para los tres sitios.
 
 /** No se ofrece si el vuelo ya salió o está cancelado: no hay nada que planear. */
 export function sePuedeVolar(flight) {

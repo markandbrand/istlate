@@ -8,7 +8,7 @@
  *   npm run check
  */
 import { toInternal, buildEstimate } from '../src/lib/adapter.js'
-import { deriveVerdict, necesitaHistorial } from '../src/lib/verdict.js'
+import { deriveVerdict, necesitaHistorial, diferenciaConSigno, minutesBetween } from '../src/lib/verdict.js'
 import { planDeRecogida, sePuedeRecoger } from '../src/lib/pickup.js'
 import { planDeSalida, sePuedeVolar } from '../src/lib/salida.js'
 import { antelacionEn } from '../src/data/airports.js'
@@ -488,6 +488,41 @@ comprobar('pages.dev se sirve con noindex',
 comprobar('los datos de ejemplo NO tapan fallos en producción',
   /OFFLINE_FALLBACK = Boolean\(import\.meta\.env\?\.DEV\)/.test(clienteApi),
   'OFFLINE_FALLBACK vuelve a estar activo en producción')
+
+// ---------------------------------------------------------------------------
+bloque('Llegar pronto no es llegar 1387 minutos tarde (IB325, 30/11/2026)')
+
+const temprano = {
+  code: 'IB325', status: 'boarding',
+  route: { from: { iata: 'MAD' }, to: { iata: 'JFK' } },
+  departure: { scheduled: '16:15', revised: '16:15' },
+  arrival: { scheduled: '19:15', revised: null, predicted: '18:22' },
+  rotation: [],
+}
+const vTemprano = deriveVerdict(temprano, es)
+const minutos = JSON.stringify(vTemprano)
+comprobar('una llegada anticipada no se cuenta como retraso',
+  !/138[0-9]|139[0-9]|14[0-3][0-9]/.test(minutos),
+  `sale un retraso absurdo: ${minutos.slice(0, 160)}`)
+
+comprobar('la diferencia con signo da negativo cuando toca',
+  diferenciaConSigno('19:15', '18:22') === -53,
+  String(diferenciaConSigno('19:15', '18:22')))
+
+comprobar('y sigue cruzando la medianoche bien',
+  diferenciaConSigno('23:50', '00:10') === 20,
+  String(diferenciaConSigno('23:50', '00:10')))
+
+// minutesBetween sigue siendo la correcta para una duración.
+comprobar('una duración que cruza medianoche sigue siendo positiva',
+  minutesBetween('23:30', '01:00') === 90, String(minutesBetween('23:30', '01:00')))
+
+const fuentes = ['src/lib/verdict.js', 'src/lib/pickup.js', 'src/lib/salida.js']
+  .map((f) => leer(f))
+  .join('\n')
+comprobar('la diferencia con signo está definida UNA sola vez',
+  (fuentes.match(/function diferenciaConSigno/g) ?? []).length === 1,
+  'vuelve a estar duplicada: es lo que causó el fallo')
 
 // ---------------------------------------------------------------------------
 console.log(`\n${fallos === 0 ? '✅' : '❌'} ${pruebas - fallos}/${pruebas} comprobaciones correctas`)

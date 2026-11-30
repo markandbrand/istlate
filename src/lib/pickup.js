@@ -14,7 +14,7 @@
  * que con el veredicto, para que añadir un idioma no toque la lógica.
  */
 import { esperaEnTerminal } from '../data/airports.js'
-import { minusMinutes, plusMinutes } from './verdict.js'
+import { minusMinutes, plusMinutes, diferenciaConSigno } from './verdict.js'
 
 /** Por debajo de esto, decirle "sal ya" en vez de darle una hora. */
 const YA_MIN = 10
@@ -28,14 +28,7 @@ const YA_MIN = 10
  * si alguien llega tarde hace falta el signo, y se resuelve igual que en el
  * adaptador: una diferencia de más de 12 horas es, en realidad, el pasado.
  */
-function diferenciaConSigno(desde, hasta) {
-  if (!desde || !hasta) return null
-  const aMin = (t) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5))
-  let diff = aMin(hasta) - aMin(desde)
-  if (diff > 720) diff -= 1440
-  if (diff < -720) diff += 1440
-  return diff
-}
+// La definición vive en verdict.js: una sola, para los tres sitios.
 
 /**
  * La mejor hora de aterrizaje que tengamos, por orden de fiabilidad.
