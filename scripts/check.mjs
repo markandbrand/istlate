@@ -8,7 +8,7 @@
  *   npm run check
  */
 import { toInternal, buildEstimate, estadoSegunElReloj, instante } from '../src/lib/adapter.js'
-import { deriveVerdict, necesitaHistorial, diferenciaConSigno, minutesBetween } from '../src/lib/verdict.js'
+import { deriveVerdict, necesitaHistorial, diferenciaConSigno, minutesBetween, duracionDelVuelo } from '../src/lib/verdict.js'
 import { planDeRecogida, sePuedeRecoger } from '../src/lib/pickup.js'
 import { planDeSalida, sePuedeVolar } from '../src/lib/salida.js'
 import { antelacionEn } from '../src/data/airports.js'
@@ -716,6 +716,32 @@ comprobar('el enlace de afiliado, cuando lo haya, irá marcado como patrocinado'
   /rel="noopener nofollow sponsored"/.test(bloqueComp), 'falta el rel de afiliación')
 comprobar('y el bloque se enseña aunque no haya afiliado',
   /socio \? c\.tambienSolo : c\.puedesSolo/.test(bloqueComp), 'el bloque depende del afiliado')
+
+// ---------------------------------------------------------------------------
+bloque('Un vuelo que cruza husos no dura dos horas (IB325 Madrid - Nueva York)')
+
+// El caso visto en pantalla: sale 16:56 de Madrid, aterriza 19:03 hora de
+// Nueva York. Restando las horas sueltas salían 127 minutos. Son 487.
+const madJfk = {
+  departure: { revised: '16:56', scheduled: '16:15', revisedUtc: '2026-11-30T15:56:00Z' },
+  arrival: { predicted: '19:03', scheduled: '19:15', predictedUtc: '2026-12-01T00:03:00Z' },
+  rotation: [],
+}
+comprobar('la duración real es de 8 h, no de 2',
+  duracionDelVuelo(madJfk) === 487, `${duracionDelVuelo(madJfk)} min`)
+
+const aLos34 = deriveVerdict(
+  { ...madJfk, code: 'IB 325', status: 'enRoute', route: { from: { iata: 'MAD' }, to: { iata: 'JFK' } } },
+  es,
+)
+// A los 34 minutos de vuelo va por el 7%, no por el 28%.
+comprobar('la barra de progreso no se dispara al cruzar husos',
+  aLos34.progress == null || aLos34.progress < 15,
+  `marca ${aLos34.progress}%`)
+
+comprobar('sin instantes no se inventa una duración',
+  duracionDelVuelo({ departure: { scheduled: '10:00' }, arrival: { scheduled: '12:00' } }) === null,
+  'calcula una duración sin saber los husos')
 
 // ---------------------------------------------------------------------------
 console.log(`\n${fallos === 0 ? '✅' : '❌'} ${pruebas - fallos}/${pruebas} comprobaciones correctas`)

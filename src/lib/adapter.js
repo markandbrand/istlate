@@ -357,6 +357,7 @@ export function toInternal(flight, aircraftFlights = [], aircraftInfo = null, ra
       terminal: flight.arrival?.terminal ?? null,
       scheduledUtc: instante(flight.arrival?.scheduledTime),
       revisedUtc: instante(flight.arrival?.revisedTime) ?? instante(flight.arrival?.runwayTime),
+      predictedUtc: instante(flight.arrival?.predictedTime),
     },
     aircraft: reg || modeS || model
       ? { reg, modeS, model: model ?? 'Avión sin identificar', ageYears: aircraftInfo?.ageYears ?? null }

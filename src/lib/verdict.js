@@ -128,8 +128,31 @@ export const effectiveDeparture = (flight) =>
  * predicción de llegada. Los fixtures pueden fijarlo a mano porque sus horas
  * no llevan fecha y compararlas con el reloj real daría cualquier cosa.
  */
+export function duracionDelVuelo(flight) {
+  const salida = flight.departure?.revisedUtc ?? flight.departure?.scheduledUtc
+  const llegada = flight.arrival?.predictedUtc ?? flight.arrival?.revisedUtc ?? flight.arrival?.scheduledUtc
+  if (!salida || !llegada) return null
+  const min = Math.round((new Date(llegada) - new Date(salida)) / 60_000)
+  return min > 0 ? min : null
+}
+
 function flightProgress(flight, now = new Date()) {
   if (flight.progressPct != null) return flight.progressPct
+
+  // Con los instantes en UTC se mide de verdad, aunque el vuelo cruce husos
+  // horarios. Sin esto, un Madrid - Nueva York que sale a las 16:56 y
+  // aterriza a las 19:03 HORA DE ALLÍ parecía durar 127 minutos en vez de
+  // 487, y la barra marcaba un 28% cuando el avión llevaba un 7% de camino.
+  // Visto en pantalla el 30/11/2026.
+  const salidaUtc = flight.departure?.revisedUtc ?? flight.departure?.scheduledUtc
+  const totalUtc = duracionDelVuelo(flight)
+  if (salidaUtc && totalUtc) {
+    const transcurridoUtc = (now - new Date(salidaUtc)) / 60_000
+    return Math.min(100, Math.max(0, Math.round((transcurridoUtc / totalUtc) * 100)))
+  }
+
+  // Sin instantes (los escenarios de ejemplo), se compara hora con hora. Vale
+  // porque esos vuelos no cambian de huso.
   const salida = flight.departure?.revised ?? flight.departure?.scheduled
   const llegada = flight.arrival?.predicted ?? flight.arrival?.revised ?? flight.arrival?.scheduled
   const total = minutesBetween(salida, llegada)
