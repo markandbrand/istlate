@@ -18,15 +18,31 @@ export default function Waitlist() {
   const { t, locale } = useI18n()
   const [email, setEmail] = useState('')
   const [acceptsMarketing, setAcceptsMarketing] = useState(false)
-  const [sent, setSent] = useState(false)
+  // 'listo' | 'enviando' | 'hecho' | 'error'
+  const [estado, setEstado] = useState('listo')
 
-  function handleSubmit(e) {
+  /**
+   * Solo se dice «gracias» cuando el servidor confirma que lo ha guardado.
+   *
+   * Durante meses esto no enviaba a ninguna parte y daba las gracias igual:
+   * el email se perdía y la persona se quedaba convencida de estar apuntada.
+   * Si falla, se dice que ha fallado.
+   */
+  async function handleSubmit(e) {
     e.preventDefault()
-    // TODO: enviar a /api/subscribe con { email, acceptsMarketing, locale,
-    // consentedAt, source }. Hasta que haya proveedor de email conectado esto
-    // NO guarda nada: el dato se pierde.
-    console.info('[isitlate] alta pendiente de conectar:', { email, acceptsMarketing, locale })
-    setSent(true)
+    if (estado === 'enviando') return
+    setEstado('enviando')
+    try {
+      const res = await fetch('/api/subscribe', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ email, marketing: acceptsMarketing, idioma: locale }),
+      })
+      const cuerpo = await res.json().catch(() => ({}))
+      setEstado(res.ok && cuerpo.ok ? 'hecho' : 'error')
+    } catch {
+      setEstado('error')
+    }
   }
 
   return (
@@ -34,7 +50,7 @@ export default function Waitlist() {
       <h3 className="mt-0 mb-1.5 font-display text-[20px] font-bold">{t.waitlistTitle}</h3>
       <p className="mt-0 mb-[18px] text-[14px] leading-[1.5] text-ink-dim">{t.waitlistText}</p>
 
-      {sent ? (
+      {estado === 'hecho' ? (
         <p className="text-[14px] font-semibold text-green-ink">{t.waitlistThanks}</p>
       ) : (
         <form onSubmit={handleSubmit}>
@@ -53,11 +69,16 @@ export default function Waitlist() {
             />
             <button
               type="submit"
-              className="cursor-pointer rounded-[11px] border-none bg-blue px-5 font-display text-[14px] font-semibold text-white hover:bg-blue-hover"
+              disabled={estado === 'enviando'}
+              className="cursor-pointer rounded-[11px] border-none bg-blue px-5 font-display text-[14px] font-semibold text-white hover:bg-blue-hover disabled:opacity-60"
             >
-              {t.waitlistButton}
+              {estado === 'enviando' ? t.waitlistSending : t.waitlistButton}
             </button>
           </div>
+
+          {estado === 'error' && (
+            <p className="mt-3 mb-0 text-[13px] font-semibold text-alert-ink">{t.waitlistError}</p>
+          )}
 
           <p className="mt-3 mb-0 text-[12.5px] text-ink-dim">{t.waitlistPurpose}</p>
 

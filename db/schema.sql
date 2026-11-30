@@ -61,3 +61,22 @@ CREATE TABLE IF NOT EXISTS gasto (
   unidades  INTEGER NOT NULL DEFAULT 0,
   avisado   INTEGER NOT NULL DEFAULT 0 -- 1 cuando ya se avisó al dueño
 );
+
+-- ---------------------------------------------------------------------------
+-- Lista de correo.
+--
+-- La crea sola `src/lib/suscriptores.js` la primera vez que alguien se
+-- apunta, así que esto es documentación: para saber qué hay dentro sin tener
+-- que leer código, y para montar la base desde cero si hiciera falta.
+--
+-- Los dos consentimientos van separados porque el RGPD los exige específicos
+-- por finalidad: avisar del lanzamiento y mandar recomendaciones no son lo
+-- mismo. No se guarda ninguna IP.
+CREATE TABLE IF NOT EXISTS suscriptores (
+  email            TEXT PRIMARY KEY,
+  acepta_marketing INTEGER NOT NULL DEFAULT 0,  -- 0 solo avisos, 1 además recomendaciones
+  idioma           TEXT,                        -- en el que navegaba al apuntarse
+  alta_en          TEXT NOT NULL,               -- ISO, prueba del consentimiento
+  baja_en          TEXT,                        -- NULL mientras siga de alta
+  token            TEXT NOT NULL                -- para el enlace de baja de los correos
+);

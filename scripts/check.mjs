@@ -16,6 +16,7 @@ import { FORMATTERS } from '../src/i18n/format.js'
 import { elQueSaleHoy, fechaPedida, handleFlightRequest } from '../src/lib/flightService.js'
 import { guardarPrediccion, completarReales, sumarGasto } from '../src/lib/registro.js'
 import { codigoDeLaRuta, idiomaDeLaRuta, rutaDeVuelo } from '../src/lib/rutas.js'
+import { darDeAlta, darDeBaja, emailValido, normalizarEmail } from '../src/lib/suscriptores.js'
 import { esperaEnTerminal } from '../src/data/airports.js'
 import es from '../src/i18n/es.js'
 import en from '../src/i18n/en.js'
@@ -593,6 +594,56 @@ comprobar('sin horas en UTC no se inventa nada',
 comprobar('el instante se lee del campo utc del proveedor',
   instante({ local: '2026-11-30 00:50-03:00', utc: '2026-11-30 03:50Z' }) === '2026-11-30T03:50:00.000Z',
   String(instante({ local: '2026-11-30 00:50-03:00', utc: '2026-11-30 03:50Z' })))
+
+// ---------------------------------------------------------------------------
+bloque('La lista de correo guarda de verdad o lo dice')
+
+for (const bueno of ['a@b.co', 'fernando.garces+vuelos@gmail.com']) {
+  comprobar(`se acepta ${bueno}`, emailValido(bueno), 'rechazado')
+}
+for (const malo of ['', 'sin-arroba', 'a@b', 'a b@c.com', null, 'a@b.c']) {
+  comprobar(`se rechaza ${JSON.stringify(malo)}`, !emailValido(malo), 'aceptado')
+}
+
+comprobar('el email se normaliza, para no entrar dos veces',
+  normalizarEmail('  Fer@Gmail.COM ') === 'fer@gmail.com', normalizarEmail('  Fer@Gmail.COM '))
+
+// Se reutiliza la base de mentira de más arriba: apunta qué SQL se ejecutó.
+const fake = baseFalsa()
+const alta = await darDeAlta(fake, { email: '  Fer@Gmail.COM ', marketing: true, idioma: 'es' })
+comprobar('el alta responde que sí cuando guarda', alta.ok === true, JSON.stringify(alta))
+const argumentos = fake.ejecutado.find((e) => /INSERT INTO suscriptores/.test(e.sql))?.params
+comprobar('guarda el email normalizado', argumentos?.[0] === 'fer@gmail.com', String(argumentos?.[0]))
+comprobar('guarda el consentimiento de marketing como 1', argumentos?.[1] === 1, String(argumentos?.[1]))
+comprobar('guarda la fecha del consentimiento, que es la prueba',
+  typeof argumentos?.[3] === 'string' && argumentos[3].includes('T'), String(argumentos?.[3]))
+comprobar('guarda un token para el enlace de baja',
+  typeof argumentos?.[4] === 'string' && argumentos[4].length > 20, String(argumentos?.[4]))
+comprobar('crea la tabla sola, sin tocar ningún panel',
+  fake.ejecutado.some((e) => /CREATE TABLE IF NOT EXISTS suscriptores/.test(e.sql)),
+  'no crea la tabla')
+
+const sinBase = await darDeAlta({}, { email: 'a@b.co', marketing: false, idioma: 'es' })
+comprobar('sin base de datos NO dice que ha guardado', sinBase.ok === false, JSON.stringify(sinBase))
+
+const baja = await darDeBaja(baseFalsa(), 'un-token')
+comprobar('la baja funciona por token', baja.ok === true, JSON.stringify(baja))
+
+// El fallo que llevaba meses ahí: dar las gracias sin haber guardado nada.
+const formulario = leer('src/components/Waitlist.jsx')
+comprobar('solo se da las gracias si el servidor lo confirma',
+  /res\.ok && cuerpo\.ok \? 'hecho' : 'error'/.test(formulario),
+  'vuelve a dar las gracias sin comprobar')
+comprobar('y hay un mensaje de error cuando falla',
+  /waitlistError/.test(formulario), 'no avisa del fallo')
+
+// Con la lista encendida, la política no puede quedar a medias.
+for (const idioma of ['es', 'en']) {
+  const textos = leer(`src/i18n/${idioma}.js`)
+  comprobar(`${idioma}: la política no publica huecos sin rellenar`,
+    !/\[COMPLETAR cuando se contrate\]|\[TO BE COMPLETED once contracted\]/.test(textos),
+    'queda un hueco visible en la política de privacidad')
+}
 
 // ---------------------------------------------------------------------------
 console.log(`\n${fallos === 0 ? '✅' : '❌'} ${pruebas - fallos}/${pruebas} comprobaciones correctas`)

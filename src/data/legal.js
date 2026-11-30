@@ -38,10 +38,12 @@ export const LEGAL_COMPLETO = Boolean(
  * apuntado» y tira su email a la basura. Es la misma clase de mentira que
  * enseñar un vuelo inventado, y se separa por eso.
  *
- * Se pone a `true` cuando se cumplan LAS DOS cosas:
- *   1. Hay proveedor de correo contratado y `proveedorEmail` relleno (la
- *      política de privacidad tiene que poder decir quién lo trata).
- *   2. El formulario envía de verdad a /api/subscribe y se ha comprobado que
- *      el alta llega.
+ * ENCENDIDO el 30/11/2026: el formulario envía a /api/subscribe, que guarda
+ * en Cloudflare D1 (`src/lib/suscriptores.js`), y solo da las gracias cuando
+ * el servidor confirma que lo ha guardado.
+ *
+ * Los emails viven en NUESTRA base de datos, no en la de un proveedor. No
+ * hace falta ninguno para recoger; hará falta para enviar, y ese día se
+ * rellena `proveedorEmail` y la política de privacidad lo dice sola.
  */
-export const LISTA_ESPERA_ACTIVA = false
+export const LISTA_ESPERA_ACTIVA = true

@@ -77,10 +77,17 @@ export default {
       {
         h: 'Con quién los compartimos',
         body: LISTA_ESPERA_ACTIVA
-          ? [
-              `Con nuestro proveedor de correo, ${LEGAL.proveedorEmail || '[COMPLETAR cuando se contrate]'}, que los trata por cuenta nuestra y solo para enviarte los emails que aceptaste.`,
-              'Con nadie más. No vendemos ni cedemos datos a terceros.',
-            ]
+          ? LEGAL.proveedorEmail
+            ? [
+                `Con nuestro proveedor de correo, ${LEGAL.proveedorEmail}, que los trata por cuenta nuestra y solo para enviarte los emails que aceptaste.`,
+                'Con nadie más. No vendemos ni cedemos datos a terceros.',
+                'El proveedor de datos de vuelo no recibe ningún dato tuyo.',
+              ]
+            : [
+                'Con nadie. Tu email está en nuestra propia base de datos y no ha salido de ahí.',
+                'Todavía no hemos contratado ningún servicio de envío de correos. El día que lo hagamos, esta página lo dirá con su nombre ANTES de que recibas nada.',
+                'No vendemos ni cedemos datos a terceros.',
+              ]
           : [
               'Con nadie. No vendemos ni cedemos datos, entre otras cosas porque no tenemos ninguno que vender.',
             ],
@@ -208,12 +215,14 @@ export default {
     errorRetry: 'Probar otra vez',
     waitlistTitle: '¿Te gustaría tenerlo para tu próximo vuelo?',
     waitlistText:
-      'Esto es solo una demo con datos de ejemplo. Si te avisamos cuando esté listo con datos reales, deja tu email.',
+      'Déjanos tu email y te escribimos cuando haya algo que merezca la pena: funciones nuevas y avisos útiles. Ni spam ni un correo cada semana.',
     waitlistPlaceholder: 'tu@email.com',
     waitlistButton: 'Avísame',
     waitlistEmailLabel: 'Tu email',
-    waitlistThanks: '¡Gracias! Te avisaremos 🎉',
-    waitlistPurpose: 'Te escribiremos solo para avisarte del lanzamiento.',
+    waitlistThanks: '¡Apuntado! Te escribiremos cuando haya novedades 🎉',
+    waitlistSending: 'Apuntando…',
+    waitlistError: 'No hemos podido apuntarte. Prueba otra vez en un momento.',
+    waitlistPurpose: 'Te escribiremos solo para contarte novedades del proyecto.',
     waitlistMarketing: 'Quiero recibir además consejos de vuelo y alguna recomendación ocasional.',
     waitlistLegalBefore: 'Puedes darte de baja cuando quieras. Más detalles en la ',
     waitlistLegalLink: 'política de privacidad',

@@ -77,10 +77,17 @@ export default {
       {
         h: 'Who we share them with',
         body: LISTA_ESPERA_ACTIVA
-          ? [
-              `With our email provider, ${LEGAL.proveedorEmail || '[TO BE COMPLETED once contracted]'}, who handles them on our behalf and only to send you the emails you agreed to.`,
-              'With nobody else. We do not sell or hand over data to third parties.',
-            ]
+          ? LEGAL.proveedorEmail
+            ? [
+                `With our email provider, ${LEGAL.proveedorEmail}, who handles them on our behalf and only to send you the emails you agreed to.`,
+                'With nobody else. We do not sell or hand over data to third parties.',
+                'The flight data provider receives nothing about you.',
+              ]
+            : [
+                'With nobody. Your email sits in our own database and has not left it.',
+                'We have not yet contracted any email sending service. The day we do, this page will name it BEFORE you receive anything.',
+                'We do not sell or hand over data to third parties.',
+              ]
           : [
               'With nobody. We do not sell or hand over data, not least because we have none to sell.',
             ],
@@ -195,12 +202,14 @@ export default {
     errorRetry: 'Try again',
     waitlistTitle: 'Want this for your next flight?',
     waitlistText:
-      "This is just a demo running on sample data. Drop your email and we'll ping you when it goes live with the real thing.",
+      "Leave us your email and we'll write when there is something worth saying: new features and useful alerts. No spam, no weekly newsletter.",
     waitlistPlaceholder: 'you@email.com',
     waitlistButton: 'Notify me',
     waitlistEmailLabel: 'Your email',
-    waitlistThanks: "Thanks! We'll be in touch 🎉",
-    waitlistPurpose: "We'll only email you when it launches.",
+    waitlistSending: 'Signing you up…',
+    waitlistError: "We couldn't sign you up. Try again in a moment.",
+    waitlistThanks: "You're in! We'll write when there is news 🎉",
+    waitlistPurpose: "We'll only email you about news from the project.",
     waitlistMarketing: 'Also send me flight tips and the occasional recommendation.',
     waitlistLegalBefore: 'Unsubscribe anytime. More in our ',
     waitlistLegalLink: 'privacy policy',
