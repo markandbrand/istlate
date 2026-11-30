@@ -7,11 +7,12 @@
  *
  *   npm run check
  */
-import { toInternal, buildEstimate } from '../src/lib/adapter.js'
+import { toInternal, buildEstimate, estadoSegunElReloj, instante } from '../src/lib/adapter.js'
 import { deriveVerdict, necesitaHistorial, diferenciaConSigno, minutesBetween } from '../src/lib/verdict.js'
 import { planDeRecogida, sePuedeRecoger } from '../src/lib/pickup.js'
 import { planDeSalida, sePuedeVolar } from '../src/lib/salida.js'
 import { antelacionEn } from '../src/data/airports.js'
+import { FORMATTERS } from '../src/i18n/format.js'
 import { elQueSaleHoy, fechaPedida, handleFlightRequest } from '../src/lib/flightService.js'
 import { guardarPrediccion, completarReales, sumarGasto } from '../src/lib/registro.js'
 import { codigoDeLaRuta, idiomaDeLaRuta, rutaDeVuelo } from '../src/lib/rutas.js'
@@ -523,6 +524,75 @@ const fuentes = ['src/lib/verdict.js', 'src/lib/pickup.js', 'src/lib/salida.js']
 comprobar('la diferencia con signo está definida UNA sola vez',
   (fuentes.match(/function diferenciaConSigno/g) ?? []).length === 1,
   'vuelve a estar duplicada: es lo que causó el fallo')
+
+// ---------------------------------------------------------------------------
+bloque('Las duraciones se leen en horas, no en "450 minutos"')
+
+comprobar('125 minutos son 2 h 5 min', FORMATTERS.es.duration(125) === '2 h 5 min',
+  FORMATTERS.es.duration(125))
+comprobar('450 minutos son 7 h 30 min', FORMATTERS.es.duration(450) === '7 h 30 min',
+  FORMATTERS.es.duration(450))
+comprobar('120 minutos son 2 h, sin minutos sueltos', FORMATTERS.es.duration(120) === '2 h',
+  FORMATTERS.es.duration(120))
+comprobar('por debajo de una hora se dejan en minutos', FORMATTERS.es.duration(45) === '45 min',
+  FORMATTERS.es.duration(45))
+comprobar('en inglés igual', FORMATTERS.en.duration(125) === '2 hr 5 min',
+  FORMATTERS.en.duration(125))
+
+// Lo que destapó el fallo: textos que decían "125 minutos" en vez de "2 h 5 min".
+for (const idioma of ['es', 'en']) {
+  const textos = leer(`src/i18n/${idioma}.js`)
+  comprobar(`${idioma}: ningún texto cuenta una duración en minutos sueltos`,
+    !/plural\([^)]*'minutos?'|plural\([^)]*'minutes?'/.test(textos),
+    'vuelve a haber un plural de minutos: usa f.duration')
+}
+
+// ---------------------------------------------------------------------------
+bloque('Un avión aterrizando no puede salir como "todavía no se sabe" (IB114)')
+
+// El caso real: Santiago de Chile a Madrid, 15 horas de vuelo. Sale a las
+// 00:50 hora chilena y aterriza a las 17:30 hora española. El proveedor
+// seguía diciendo "expected" con el avión sobre Barajas.
+const ib114 = (ahoraIso) => ({
+  departure: { scheduledTime: { local: '2026-11-30 00:50-03:00', utc: '2026-11-30 03:50Z' } },
+  arrival: {
+    scheduledTime: { local: '2026-11-30 17:30+01:00', utc: '2026-11-30 16:30Z' },
+    revisedTime: { local: '2026-11-30 17:04+01:00', utc: '2026-11-30 16:04Z' },
+  },
+})
+
+comprobar('con el avión ya en tierra, aterrizado',
+  estadoSegunElReloj(ib114(), 'expected', new Date('2026-11-30T16:05:00Z')) === 'arrived',
+  estadoSegunElReloj(ib114(), 'expected', new Date('2026-11-30T16:05:00Z')))
+
+comprobar('a media travesía, volando',
+  estadoSegunElReloj(ib114(), 'expected', new Date('2026-11-30T10:00:00Z')) === 'enRoute',
+  estadoSegunElReloj(ib114(), 'expected', new Date('2026-11-30T10:00:00Z')))
+
+comprobar('antes de salir, se respeta lo que diga la aerolínea',
+  estadoSegunElReloj(ib114(), 'expected', new Date('2026-11-30T02:00:00Z')) === 'expected',
+  estadoSegunElReloj(ib114(), 'expected', new Date('2026-11-30T02:00:00Z')))
+
+// Cinco minutos pasado de hora NO es estar volando: sigue en puerta.
+const recienPasado = {
+  departure: { scheduledTime: { local: '2026-11-30 12:00+01:00', utc: '2026-11-30 11:00Z' } },
+  arrival: { scheduledTime: { local: '2026-11-30 13:10+01:00', utc: '2026-11-30 12:10Z' } },
+}
+comprobar('cinco minutos tarde sigue embarcando, no volando',
+  estadoSegunElReloj(recienPasado, 'boarding', new Date('2026-11-30T11:05:00Z')) === 'boarding',
+  estadoSegunElReloj(recienPasado, 'boarding', new Date('2026-11-30T11:05:00Z')))
+
+comprobar('un vuelo cancelado no lo descancela el reloj',
+  estadoSegunElReloj(ib114(), 'canceled', new Date('2026-11-30T16:05:00Z')) === 'canceled',
+  estadoSegunElReloj(ib114(), 'canceled', new Date('2026-11-30T16:05:00Z')))
+
+comprobar('sin horas en UTC no se inventa nada',
+  estadoSegunElReloj({}, 'expected', new Date()) === 'expected',
+  estadoSegunElReloj({}, 'expected', new Date()))
+
+comprobar('el instante se lee del campo utc del proveedor',
+  instante({ local: '2026-11-30 00:50-03:00', utc: '2026-11-30 03:50Z' }) === '2026-11-30T03:50:00.000Z',
+  String(instante({ local: '2026-11-30 00:50-03:00', utc: '2026-11-30 03:50Z' })))
 
 // ---------------------------------------------------------------------------
 console.log(`\n${fallos === 0 ? '✅' : '❌'} ${pruebas - fallos}/${pruebas} comprobaciones correctas`)

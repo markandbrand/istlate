@@ -44,6 +44,63 @@ export function hhmm(time) {
   return match ? `${match[1]}:${match[2]}` : null
 }
 
+/**
+ * Extrae el INSTANTE exacto de un tiempo de AeroDataBox, en UTC.
+ *
+ * `hhmm` se queda con "00:50", que es lo que hay que enseñar, pero pierde el
+ * día y el huso. Para un vuelo Madrid-Valencia da igual. Para el IB114
+ * Santiago de Chile - Madrid, que sale a las 00:50 hora chilena y aterriza a
+ * las 17:30 hora española, "00:50" no permite saber NADA: ni si ya ha
+ * salido, ni si está volando, ni si ya ha aterrizado.
+ *
+ * Eso se veía en pantalla el 30/11/2026: un avión a punto de tomar tierra en
+ * Barajas se anunciaba como «todavía no se sabe qué avión te tocará».
+ *
+ * El proveedor manda las dos: { local, utc }. Antes tirábamos el utc.
+ * Formato que envía: "2026-11-30 03:50Z".
+ */
+export function instante(time) {
+  if (!time) return null
+  const raw = typeof time === 'object' ? time.utc : time
+  if (!raw) return null
+  const fecha = new Date(String(raw).replace(' ', 'T'))
+  return Number.isNaN(fecha.getTime()) ? null : fecha.toISOString()
+}
+
+/**
+ * Corrige el estado cuando la aerolínea no lo ha actualizado y el reloj sí.
+ *
+ * Caso real, 30/11/2026: el IB114 de Santiago de Chile estaba a un minuto de
+ * tomar tierra en Barajas —su propia hora de llegada revisada era las 17:04 y
+ * eran las 17:05— y el proveedor seguía diciendo «expected». La web, fiándose
+ * de eso, le contaba a quien iba a recogerlo que «todavía no se sabe qué
+ * avión te tocará». Para alguien esperando en llegadas, eso es inservible.
+ *
+ * Con los instantes en UTC se puede saber dónde está el avión sin preguntarle
+ * a nadie, y solo se corrige hacia adelante y con margen:
+ *
+ *   - Pasada la hora de llegada, el vuelo ha aterrizado.
+ *   - Más de 30 minutos pasada la salida, está en el aire. Los 30 minutos son
+ *     a propósito: un avión 5 minutos pasado de hora suele seguir en puerta,
+ *     y decir que está volando cuando aún embarca sería el mismo error al
+ *     revés.
+ *
+ * No se tocan los estados que ya saben más que el reloj (ha despegado, ha
+ * llegado) ni los que el reloj no puede contradecir (cancelado, desviado).
+ * Sin instantes en UTC —los escenarios de ejemplo no los tienen— no hace nada.
+ */
+const ESTADOS_SIN_NOTICIAS = new Set(['unknown', 'expected', 'checkIn', 'boarding', 'gateClosed', 'delayed'])
+
+export function estadoSegunElReloj(flight, estado, ahora = new Date()) {
+  if (!ESTADOS_SIN_NOTICIAS.has(estado)) return estado
+  const salida = instante(flight.departure?.revisedTime) ?? instante(flight.departure?.scheduledTime)
+  const llegada = instante(flight.arrival?.revisedTime) ?? instante(flight.arrival?.scheduledTime)
+  const t = ahora.getTime()
+  if (llegada && t >= new Date(llegada).getTime()) return 'arrived'
+  if (salida && t >= new Date(salida).getTime() + 30 * 60_000) return 'enRoute'
+  return estado
+}
+
 /** Diferencia en minutos entre la hora revisada y la programada. */
 export function delayMinutes(movement) {
   const scheduled = hhmm(movement?.scheduledTime)
@@ -260,7 +317,7 @@ export function toInternal(flight, aircraftFlights = [], aircraftInfo = null, ra
   // Solo con matrícula o Mode-S se puede reconstruir la rotación.
   const traceable = Boolean(reg || modeS)
 
-  const status = normalizeStatus(flight.status)
+  const status = estadoSegunElReloj(flight, normalizeStatus(flight.status))
 
   return {
     code: flight.number,
@@ -275,6 +332,10 @@ export function toInternal(flight, aircraftFlights = [], aircraftInfo = null, ra
       revised: hhmm(flight.departure?.revisedTime),
       terminal: flight.departure?.terminal ?? null,
       gate: flight.departure?.gate ?? null,
+      // El instante de verdad, para poder situar el vuelo en el tiempo
+      // aunque cruce husos horarios. Ver `instante()`.
+      scheduledUtc: instante(flight.departure?.scheduledTime),
+      revisedUtc: instante(flight.departure?.revisedTime) ?? instante(flight.departure?.runwayTime),
     },
     // La llegada es donde vive el valor del producto: la aerolínea publica su
     // hora revisada y el proveedor su propia predicción, y no coinciden.
@@ -284,6 +345,8 @@ export function toInternal(flight, aircraftFlights = [], aircraftInfo = null, ra
       revised: hhmm(flight.arrival?.revisedTime),
       predicted: hhmm(flight.arrival?.predictedTime),
       terminal: flight.arrival?.terminal ?? null,
+      scheduledUtc: instante(flight.arrival?.scheduledTime),
+      revisedUtc: instante(flight.arrival?.revisedTime) ?? instante(flight.arrival?.runwayTime),
     },
     aircraft: reg || modeS || model
       ? { reg, modeS, model: model ?? 'Avión sin identificar', ageYears: aircraftInfo?.ageYears ?? null }

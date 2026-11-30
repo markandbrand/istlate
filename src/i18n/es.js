@@ -266,10 +266,10 @@ export default {
     again: 'Cambiar los datos',
     answer: (hora) => `Sal de casa a las ${f.time(hora)}`,
     answerNow: 'Sal ya, ahora mismo',
-    answerLate: (min) => `Vas tarde: tendrías que haber salido hace ${f.plural(min, 'minuto', 'minutos')}`,
+    answerLate: (min) => `Vas tarde: tendrías que haber salido hace ${f.duration(min)}`,
     margin: (min) => `Te quedan ${f.duration(min)} antes de salir.`,
     explain: (x) =>
-      `Tu vuelo sale a las ${f.time(x.salida)}. ${x.conMaleta ? 'Facturando maleta conviene' : 'Conviene'} estar en el aeropuerto a las ${f.time(x.enElAeropuerto)}, que son ${f.duration(x.antelacion)} antes. Y desde tu casa son ${f.plural(x.trayectoMin, 'minuto', 'minutos')}.`,
+      `Tu vuelo sale a las ${f.time(x.salida)}. ${x.conMaleta ? 'Facturando maleta conviene' : 'Conviene'} estar en el aeropuerto a las ${f.time(x.enElAeropuerto)}, que son ${f.duration(x.antelacion)} antes. Y desde tu casa son ${f.duration(x.trayectoMin)}.`,
     moved: (programada, nueva) =>
       `👀 Ojo: tu vuelo salía a las ${f.time(programada)} y la aerolínea lo ha movido a las ${f.time(nueva)}. Esta hora ya cuenta con el retraso, así que no madrugues de más.`,
     estimateNote:
@@ -294,11 +294,11 @@ export default {
     again: 'Cambiar los datos',
     answer: (hora) => `Sal de casa a las ${f.time(hora)}`,
     answerNow: 'Sal ya, ahora mismo',
-    answerLate: (min) => `Vas tarde: tendrías que haber salido hace ${f.plural(min, 'minuto', 'minutos')}`,
+    answerLate: (min) => `Vas tarde: tendrías que haber salido hace ${f.duration(min)}`,
     explain: (x) =>
-      `Su avión aterriza sobre las ${f.time(x.aterriza)}. Entre rodaje, pasillos${x.conMaleta ? ' y cinta de maletas' : ''}, saldrá por llegadas hacia las ${f.time(x.salePorLlegadas)}. Y desde tu casa son ${f.plural(x.trayectoMin, 'minuto', 'minutos')}.`,
+      `Su avión aterriza sobre las ${f.time(x.aterriza)}. Entre rodaje, pasillos${x.conMaleta ? ' y cinta de maletas' : ''}, saldrá por llegadas hacia las ${f.time(x.salePorLlegadas)}. Y desde tu casa son ${f.duration(x.trayectoMin)}.`,
     gap: (min, prometida, prevista) =>
-      `👀 Ojo: la aerolínea dice que aterriza a las ${f.time(prometida)}, pero los datos de vuelo apuntan a las ${f.time(prevista)}. Son ${f.plural(min, 'minuto', 'minutos')} que te habrías comido de pie en llegadas.`,
+      `👀 Ojo: la aerolínea dice que aterriza a las ${f.time(prometida)}, pero los datos de vuelo apuntan a las ${f.time(prevista)}. Son ${f.duration(min)} que te habrías comido de pie en llegadas.`,
     // En horas y minutos: "te quedan 488 minutos" no lo dice nadie.
     margin: (min) => `Te quedan ${f.duration(min)} antes de salir.`,
     terminalLabel: 'Espera en la terminal',
@@ -345,7 +345,7 @@ export default {
           : 'Ya están embarcando',
       text:
         x.predictedDelayMin >= 15
-          ? `Sales prácticamente a tu hora, pero ojo con la llegada: la aerolínea dice una cosa y los datos de vuelo apuntan a ${f.plural(x.predictedDelayMin, 'minuto', 'minutos')} más tarde.`
+          ? `Sales prácticamente a tu hora, pero ojo con la llegada: la aerolínea dice una cosa y los datos de vuelo apuntan a ${f.duration(x.predictedDelayMin)} más tarde.`
           : 'Todo en orden y sin sorpresas a la vista. Buen vuelo.',
       advice:
         fl.departure.gate && x.phase !== 'gateClosed'
@@ -392,7 +392,7 @@ export default {
       badge: 'Avión desviado',
       emoji: '↩️',
       title: 'Tu avión se ha desviado por el camino',
-      text: `El avión que tiene que operar tu vuelo ha acabado en otro aeropuerto y todavía tiene que llegar hasta aquí. Esto se traduce en un retraso largo: ya lleva ${f.plural(fl.delayMin, 'minuto', 'minutos')} acumulados.`,
+      text: `El avión que tiene que operar tu vuelo ha acabado en otro aeropuerto y todavía tiene que llegar hasta aquí. Esto se traduce en un retraso largo: ya lleva ${f.duration(fl.delayMin)} acumulados.`,
       advice: `La aerolínea ha revisado la salida a las ${f.time(x.departure)}. Confírmalo antes de ir.`,
     }),
 
@@ -402,7 +402,7 @@ export default {
       title: x.landed ? 'Este vuelo ya ha aterrizado' : 'Este vuelo ya ha salido',
       text: x.landed
         ? `El ${fl.code} ya está en tierra. Si vienes a recoger a alguien, ya puedes ir bajando.`
-        : `Salió a las ${f.time(x.departure)}${fl.delayMin > 0 ? ` (${f.plural(fl.delayMin, 'minuto', 'minutos')} tarde)` : ''}. ${fl.estimate ? `Aterriza sobre las ${f.time(fl.estimate.from)}` : 'Ya está en el aire'}.`,
+        : `Salió a las ${f.time(x.departure)}${fl.delayMin > 0 ? ` (${f.duration(fl.delayMin)} tarde)` : ''}. ${fl.estimate ? `Aterriza sobre las ${f.time(fl.estimate.from)}` : 'Ya está en el aire'}.`,
       advice: null,
     }),
 
@@ -426,7 +426,7 @@ export default {
       badge: 'Probablemente sí',
       emoji: '✈️',
       title: 'Spoiler: puede que vaya con retraso',
-      text: `Tu avión todavía tiene ${f.plural(x.pending, 'tramo', 'tramos')} por delante antes de venir a por ti, y ya lleva ${f.plural(fl.delayMin, 'minuto', 'minutos')} de retraso acumulado hoy.`,
+      text: `Tu avión todavía tiene ${f.duration(x.pending, 'tramo', 'tramos')} por delante antes de venir a por ti, y ya lleva ${f.plural(fl.delayMin)} de retraso acumulado hoy.`,
       advice: fl.estimate
         ? `Nuestra estimación es que saldrás entre las ${f.time(fl.estimate.from)} y las ${f.time(fl.estimate.to)}. No hace falta que estés en el aeropuerto antes de las ${f.time(x.leaveBy)}.`
         : null,
@@ -438,8 +438,8 @@ export default {
       title: 'De momento bien, pero yo lo vigilaría',
       text: `Tu avión viene de camino y ${
         x.tightTurnaround
-          ? `la escala aquí es de solo ${f.plural(fl.turnaroundMin, 'minuto', 'minutos')}, que da muy poco margen`
-          : `arrastra ${f.plural(fl.delayMin, 'minuto', 'minutos')} de retraso`
+          ? `la escala aquí es de solo ${f.duration(fl.turnaroundMin)}, que da muy poco margen`
+          : `arrastra ${f.duration(fl.delayMin)} de retraso`
       }. Nada dramático todavía, pero es de esos que se tuercen en el último momento.`,
       advice: `Vuelve a mirarlo antes de salir de casa hacia las ${f.time(x.checkBackAt)}.`,
     }),
@@ -450,7 +450,7 @@ export default {
       title: 'Todo apunta a que sales a tu hora',
       text: `Tu avión viene${x.inboundFrom ? ` de ${x.inboundFrom}` : ''} sin retrasos que arrastrar.${
         fl.turnaroundMin != null
-          ? ` Le quedan ${f.plural(fl.turnaroundMin, 'minuto', 'minutos')} de escala aquí, de sobra para dar la vuelta.`
+          ? ` Le quedan ${f.duration(fl.turnaroundMin)} de escala aquí, de sobra para dar la vuelta.`
           : ''
       }`,
       advice: `Sal de casa con tu rutina de siempre para la salida de las ${f.time(x.departure)}.`,
@@ -466,7 +466,7 @@ export default {
       ],
       note:
         x.predictedDelayMin >= 15
-          ? `La aerolínea aún no ha movido su hora, pero los datos de vuelo dicen ${f.plural(x.predictedDelayMin, 'minuto', 'minutos')} más. Si alguien viene a recogerte, avísale.`
+          ? `La aerolínea aún no ha movido su hora, pero los datos de vuelo dicen ${f.duration(x.predictedDelayMin)} más. Si alguien viene a recogerte, avísale.`
           : 'Aerolínea y datos de vuelo coinciden. Nada que vigilar.',
     }),
     parked: (fl, x) => ({
@@ -490,8 +490,8 @@ export default {
     onTime: (fl) => ({
       label: '⏱️ El margen que tiene',
       cards: [
-        { k: 'Necesita para dar la vuelta', v: f.minutes(fl.minTurnaroundMin) },
-        { k: 'Tiene', v: f.minutes(fl.turnaroundMin), accent: true },
+        { k: 'Necesita para dar la vuelta', v: f.duration(fl.minTurnaroundMin) },
+        { k: 'Tiene', v: f.duration(fl.turnaroundMin), accent: true },
       ],
       note: `Le sobran ${fl.turnaroundMin - fl.minTurnaroundMin} minutos. Da tiempo a limpiar la cabina, repostar y hasta a que el piloto se tome un café.`,
     }),
@@ -565,7 +565,7 @@ export default {
         { k: 'Aterriza sobre las', v: f.time(fl.estimate.from) },
         { k: 'Sale por la puerta a las', v: f.time(x.gateOutAt), accent: true },
       ],
-      note: `Aterrizar no es salir: hay que rodar, desembarcar y cruzar la terminal. Suma ${f.plural(x.bagsMin, 'minuto', 'minutos')} más si lleva maleta facturada. ¿Vienes a recogerle? Ahí abajo te decimos a qué hora salir de casa.`,
+      note: `Aterrizar no es salir: hay que rodar, desembarcar y cruzar la terminal. Suma ${f.duration(x.bagsMin)} más si lleva maleta facturada. ¿Vienes a recogerle? Ahí abajo te decimos a qué hora salir de casa.`,
     }),
   },
 }
