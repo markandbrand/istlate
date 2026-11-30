@@ -18,6 +18,7 @@ import {
   idiomaDeLaRuta as idiomaDeRutaDeVuelo,
   rutaDeVuelo,
 } from './lib/rutas.js'
+import { fijarCanonical } from './lib/canonical.js'
 
 /** Rutas de la política de privacidad, una por idioma. */
 const RUTAS_PRIVACIDAD = { '/privacidad': 'es', '/privacy': 'en' }
@@ -65,7 +66,11 @@ export default function App() {
       // replaceState y no pushState: no queremos llenar el historial del
       // navegador de pasos atrás por cada búsqueda.
       const destino = rutaDeVuelo(result.code, locale, window.location.search)
-      if (destino) window.history.replaceState(null, '', destino)
+      if (destino) {
+        window.history.replaceState(null, '', destino)
+        // La dirección oficial pasa a ser la de este vuelo, no la portada.
+        fijarCanonical(destino)
+      }
       setIsDemo(isDemoRequested() || Boolean(result.demo))
       setScenario(Object.keys(fixtures).find((k) => fixtures[k].code === result.code) ?? null)
     } catch (err) {
@@ -114,6 +119,12 @@ export default function App() {
       resultRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
     }
   }, [searchId])
+
+  // Al abrir directamente la política de privacidad o una página de vuelo, la
+  // dirección oficial es esa, no la portada que trae el HTML.
+  useEffect(() => {
+    fijarCanonical(window.location.pathname)
+  }, [])
 
   const showing = loading || error || flight
 

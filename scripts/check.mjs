@@ -460,6 +460,27 @@ comprobar('el servidor no usa nunca el estado 502',
 // dominio bueno. La etiqueta de index.html no sirve: desaparece al poner
 // SITE_URL, y esa misma construcción es la que se sirve en pages.dev.
 const cabeceras = leer('public/_headers')
+// Google tiene que poder encontrar las páginas que sí queremos posicionar, y
+// saber cuál es la dirección oficial de cada una.
+const indexHtml = leer('index.html')
+const config = leer('vite.config.js')
+comprobar('la portada declara dirección oficial y og:url',
+  /%CANONICAL%/.test(indexHtml) && /og:url.*%SITE_URL%/.test(indexHtml),
+  'falta el canonical o el og:url en index.html')
+
+comprobar('no se declara dirección oficial en una dirección provisional',
+  /provisional \? '' :/.test(config),
+  'el canonical saldría también en pages.dev')
+
+comprobar('el sitemap no incluye las páginas de vuelo',
+  !/\/vuelo\//.test(config.slice(config.indexOf('function sitemap'))),
+  'una página de vuelo en el sitemap invita al robot a gastar consultas')
+
+const canonicalJs = leer('src/lib/canonical.js')
+comprobar('la dirección oficial se actualiza al navegar',
+  /querySelector\('link\[rel="canonical"\]'\)/.test(canonicalJs) && /if \(!etiqueta\?\.href\) return/.test(canonicalJs),
+  'falta el ajuste de canonical por ruta, o inventa uno donde no lo hay')
+
 comprobar('pages.dev se sirve con noindex',
   /:project\.pages\.dev/.test(cabeceras) && /X-Robots-Tag:\s*noindex/i.test(cabeceras),
   'falta el noindex por dirección en public/_headers')

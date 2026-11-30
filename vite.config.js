@@ -37,15 +37,79 @@ function apiDev(env) {
  *   2. CF_PAGES_URL, que Cloudflare define sola en cada despliegue;
  *   3. nada, y entonces queda relativa, que es lo correcto en local.
  */
-function siteUrl(env) {
+function direccionDelSitio(env) {
   const url = (env.SITE_URL || env.CF_PAGES_URL || '').replace(/\/$/, '')
   // Dirección provisional (o ninguna) = todavía no queremos salir en Google.
-  const provisional = url === '' || url.includes('.pages.dev')
+  return { url, provisional: url === '' || url.includes('.pages.dev') }
+}
+
+function siteUrl(env) {
+  const { url, provisional } = direccionDelSitio(env)
   const noindex = provisional ? '<meta name="robots" content="noindex, nofollow" />' : ''
+  // Sin dominio propio no se pone canonical: señalar como oficial una
+  // dirección provisional es peor que no decir nada.
+  const canonical = provisional ? '' : `<link rel="canonical" href="${url}/" />`
   return {
     name: 'isitlate-site-url',
     transformIndexHtml: (html) =>
-      html.replaceAll('%SITE_URL%', url).replaceAll('%NOINDEX%', noindex),
+      html
+        .replaceAll('%SITE_URL%', url)
+        .replaceAll('%NOINDEX%', noindex)
+        .replaceAll('%CANONICAL%', canonical),
+  }
+}
+
+/**
+ * Escribe sitemap.xml y le añade a robots.txt la línea que lo señala.
+ *
+ * Un sitemap es la lista de las páginas que queremos que Google mire. Aquí
+ * son pocas y conocidas: la portada y la política de privacidad en los dos
+ * idiomas. Las páginas de vuelo NO van: cambian cada hora, no hay nada
+ * estable que indexar y cada visita de un robot gastaría una consulta de
+ * pago. robots.txt ya las bloquea.
+ *
+ * Se genera al construir, y no a mano, para que la dirección salga de
+ * SITE_URL y no haya que acordarse de cambiarla en dos sitios.
+ */
+function sitemap(env) {
+  const { url, provisional } = direccionDelSitio(env)
+  return {
+    name: 'isitlate-sitemap',
+    apply: 'build',
+    async closeBundle() {
+      // En una dirección provisional no hay sitemap que valga: pediríamos a
+      // Google que indexara justo lo que le estamos pidiendo que ignore.
+      if (provisional) return
+      const { writeFile, readFile } = await import('node:fs/promises')
+      const paginas = [
+        { ruta: '/', prioridad: '1.0', cambia: 'daily' },
+        { ruta: '/privacidad', prioridad: '0.3', cambia: 'yearly', idioma: 'es' },
+        { ruta: '/privacy', prioridad: '0.3', cambia: 'yearly', idioma: 'en' },
+      ]
+      const alternas = `    <xhtml:link rel="alternate" hreflang="es" href="${url}/privacidad" />
+    <xhtml:link rel="alternate" hreflang="en" href="${url}/privacy" />`
+      const cuerpo = paginas
+        .map(({ ruta, prioridad, cambia, idioma }) => `  <url>
+    <loc>${url}${ruta}</loc>
+${idioma ? `${alternas}\n` : ''}    <changefreq>${cambia}</changefreq>
+    <priority>${prioridad}</priority>
+  </url>`)
+        .join('\n')
+      await writeFile(
+        'dist/sitemap.xml',
+        `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:xhtml="http://www.w3.org/1999/xhtml">
+${cuerpo}
+</urlset>
+`,
+      )
+      // Y que robots.txt diga dónde está, que es como lo encuentran.
+      const robots = await readFile('dist/robots.txt', 'utf8')
+      if (!robots.includes('Sitemap:')) {
+        await writeFile('dist/robots.txt', `${robots.trimEnd()}\n\nSitemap: ${url}/sitemap.xml\n`)
+      }
+    },
   }
 }
 
@@ -53,5 +117,5 @@ export default defineConfig(({ mode }) => {
   // El tercer argumento vacío carga TODAS las variables, no solo las VITE_*,
   // que es justo lo que queremos: la key nunca lleva ese prefijo.
   const env = loadEnv(mode, process.cwd(), '')
-  return { plugins: [react(), tailwindcss(), apiDev(env), siteUrl(env)] }
+  return { plugins: [react(), tailwindcss(), apiDev(env), siteUrl(env), sitemap(env)] }
 })

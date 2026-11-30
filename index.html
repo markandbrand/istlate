@@ -25,6 +25,7 @@
       property="og:description"
       content="Pon tu número de vuelo y te decimos, en cristiano, si vas a salir a tu hora, cuándo salir de casa y si te deben dinero."
     />
+    <meta property="og:url" content="%SITE_URL%/" />
     <meta property="og:image" content="%SITE_URL%/og.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
@@ -51,6 +52,18 @@
       dominio propio: no hay que acordarse de nada.
     -->
     %NOINDEX%
+
+    <!--
+      Dirección oficial de esta página. Le dice a Google: «si llegas aquí por
+      otra dirección, la buena es esta». Sin esto, la misma portada accesible
+      por varias direcciones compite consigo misma.
+
+      La aplicación lo actualiza al navegar (política de privacidad, páginas
+      de vuelo), porque esto es lo que ve un rastreador que no ejecuta
+      JavaScript y solo vale para la portada. Lo quita vite.config.js mientras
+      el sitio viva en una dirección provisional.
+    -->
+    %CANONICAL%
     <meta name="theme-color" content="#cfe9fb" />
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
