@@ -324,10 +324,14 @@ async function avisarAlDueno(gastadas, tope, env) {
  * fuera no hay manera de distinguirlas.
  */
 class ProviderError extends Error {
-  constructor(status, path) {
-    super(`Proveedor respondió ${status} en ${path}`)
+  constructor(status, path, motivo = '') {
+    super(`Proveedor respondió ${status} en ${path}${motivo ? `: ${motivo}` : ''}`)
     this.status = status
     this.path = path
+    // Lo que dice el proveedor, literal. Hace falta para distinguir un 429
+    // por el límite de una llamada por segundo de un 429 por cuota del mes
+    // agotada: el estado es el mismo y la decisión a tomar, muy distinta.
+    this.motivo = motivo
   }
 }
 
@@ -350,7 +354,10 @@ async function callProvider(path, env, reintentar = true, coste = UNIDADES.vuelo
     await pausa(MIN_ENTRE_LLAMADAS_MS)
     return callProvider(path, env, false, coste)
   }
-  if (!res.ok) throw new ProviderError(res.status, path)
+  if (!res.ok) {
+    const motivo = await res.text().catch(() => '')
+    throw new ProviderError(res.status, path, motivo.slice(0, 200))
+  }
   const data = await res.json()
   return Array.isArray(data) ? data : (data.flights ?? [data])
 }
@@ -466,6 +473,12 @@ export async function handleFlightRequest(request, env, ip = 'anon', waitUntil =
     // respuesta llega intacta. Comprobado en producción el 28/11/2026.
     return json({ error: 'provider_error' }, 503, {
       'x-isitlate-provider-status': String(err?.status ?? 'desconocido'),
+      // El motivo del proveedor, limpio de lo que no sea texto imprimible.
+      // Va en cabecera y no en el cuerpo: al usuario no le importa, a
+      // nosotros nos ahorra una tarde de búsqueda a ciegas.
+      'x-isitlate-provider-motivo': String(err?.motivo ?? '')
+        .replace(/[^\x20-\x7e]/g, ' ')
+        .slice(0, 160),
     })
   }
 }
