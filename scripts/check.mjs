@@ -626,8 +626,17 @@ comprobar('crea la tabla sola, sin tocar ningún panel',
 const sinBase = await darDeAlta({}, { email: 'a@b.co', marketing: false, idioma: 'es' })
 comprobar('sin base de datos NO dice que ha guardado', sinBase.ok === false, JSON.stringify(sinBase))
 
-const baja = await darDeBaja(baseFalsa(), 'un-token')
-comprobar('la baja funciona por token', baja.ok === true, JSON.stringify(baja))
+// La base de mentira no conoce ningún token, así que esto es el caso del
+// enlace roto: NO se puede decir que hemos dado de baja a nadie.
+const bajaRota = await darDeBaja(baseFalsa(), 'token-que-no-existe')
+comprobar('un enlace de baja roto NO dice que te ha dado de baja',
+  bajaRota.encontrado === false, JSON.stringify(bajaRota))
+comprobar('sin token tampoco', (await darDeBaja(baseFalsa(), null)).encontrado === false, 'dice que sí')
+
+const paginaBaja = leer('functions/baja.js')
+comprobar('la página de baja se fía de si el token existía',
+  /darDeBaja\(env, token\)\)\.encontrado/.test(paginaBaja),
+  'vuelve a dar la baja por buena sin comprobar el token')
 
 // El fallo que llevaba meses ahí: dar las gracias sin haber guardado nada.
 const formulario = leer('src/components/Waitlist.jsx')

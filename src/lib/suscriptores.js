@@ -76,16 +76,27 @@ export async function darDeAlta(env, { email, marketing, idioma }) {
   return { ok: true }
 }
 
-/** Baja por token, que es lo que llevará el enlace de los correos. */
+/**
+ * Baja por token, que es lo que llevará el enlace de los correos.
+ *
+ * Se mira primero si el token existe, y no solo si el UPDATE ha cambiado
+ * algo. Parece un rodeo y no lo es: con un token desconocido el UPDATE no
+ * cambia nada, igual que con alguien que ya estaba de baja, y antes las dos
+ * situaciones acababan enseñando «listo, te hemos dado de baja».
+ *
+ * A quien ya estaba de baja eso es verdad. A quien llega con un enlace roto
+ * es mentira, y encima una cara: se va convencido de que no le vamos a
+ * escribir más, y le seguimos escribiendo.
+ */
 export async function darDeBaja(env, token) {
-  if (!hayBase(env) || !token) return { ok: false }
+  if (!hayBase(env) || !token) return { ok: false, encontrado: false }
   await asegurarTabla(env)
-  const r = await env.DB.prepare(
-    'UPDATE suscriptores SET baja_en = ? WHERE token = ? AND baja_en IS NULL',
-  )
+  const fila = await env.DB.prepare('SELECT email FROM suscriptores WHERE token = ?')
+    .bind(String(token))
+    .first()
+  if (!fila) return { ok: false, encontrado: false }
+  await env.DB.prepare('UPDATE suscriptores SET baja_en = ? WHERE token = ? AND baja_en IS NULL')
     .bind(new Date().toISOString(), String(token))
     .run()
-  // Si ya estaba de baja, para la persona el resultado es el mismo y no hay
-  // que angustiarla con un error.
-  return { ok: true, cambiado: (r?.meta?.changes ?? 0) > 0 }
+  return { ok: true, encontrado: true }
 }

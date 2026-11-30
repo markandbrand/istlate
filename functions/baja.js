@@ -15,7 +15,7 @@ export const onRequestGet = async ({ request, env }) => {
   const en = url.searchParams.get('lang') === 'en'
   let hecho = false
   try {
-    hecho = (await darDeBaja(env, token)).ok
+    hecho = (await darDeBaja(env, token)).encontrado
   } catch (err) {
     console.error('[isitlate] fallo al dar de baja:', err)
   }
