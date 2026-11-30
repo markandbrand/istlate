@@ -55,15 +55,19 @@ const RATE_LIMIT = { max: 6, windowMs: 60_000 }
 /**
  * Ritmo al que el proveedor nos deja llamar.
  *
- * El plan Basic de AeroDataBox admite UNA petición por segundo, y una
- * búsqueda nuestra encadena hasta tres (vuelo, rotación e historial). Al
- * dispararlas seguidas, el proveedor devolvía 429 a la segunda y la búsqueda
- * fallaba entera, de forma aparentemente aleatoria: unas veces iba y otras
- * no, según cuántas llamadas necesitara ese vuelo.
+ * Una búsqueda nuestra encadena hasta tres llamadas (vuelo, rotación e
+ * historial). Al dispararlas seguidas, el proveedor devolvía 429 a la segunda
+ * y la búsqueda fallaba entera, de forma aparentemente aleatoria: unas veces
+ * iba y otras no, según cuántas llamadas necesitara ese vuelo.
  *
- * Se espera un poco más del segundo exacto para dar margen al reloj.
+ * El plan Basic admitía UNA por segundo y había que esperar 1150 ms entre
+ * cada una. El plan Pro admite DOS por segundo (30/11/2026), así que la
+ * espera baja a la mitad: una búsqueda con las tres llamadas se ahorra más
+ * de un segundo entero, que se nota.
+ *
+ * Se espera un poco más del medio segundo exacto para dar margen al reloj.
  */
-const MIN_ENTRE_LLAMADAS_MS = 1150
+const MIN_ENTRE_LLAMADAS_MS = 550
 const pausa = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 
 /**
@@ -209,21 +213,21 @@ const UNIDADES = { vuelo: 2, rotacion: 2, historial: 6 }
 /**
  * Tope de gasto por día.
  *
- * El plan gratuito da 600 unidades al MES. Sin un tope diario, una tarde en
- * la que el enlace circule por un grupo de WhatsApp lo funde entero y la web
- * se queda sin datos hasta el mes siguiente. Con 60 al día, un día malo
- * cuesta un 10% del mes y queda margen para reaccionar.
+ * El plan Pro da 5.000 unidades al MES (30/11/2026; antes eran 600). Sin un
+ * tope diario, una tarde en la que el enlace circule por un grupo de WhatsApp
+ * lo funde entero y la web se queda sin datos hasta el mes siguiente. Eso es
+ * exactamente lo que pasó con el plan gratuito.
  *
- * Se puede subir con la variable PRESUPUESTO_DIARIO al pasar a un plan mayor.
+ * 150 al día son 4.500 al mes: deja margen antes del tope duro del proveedor,
+ * y un día malo cuesta un 3% del mes en vez de dejarnos tirados.
  *
- * LIMITACIÓN CONOCIDA, y es importante: este contador vive en la memoria de
- * cada instancia del servidor, y Cloudflare levanta varias. Por tanto el tope
- * real es más alto que el configurado: frena una avalancha, no la corta con
- * precisión. El arreglo de verdad es llevar la cuenta en Cloudflare D1, que
- * además hace falta para registrar predicciones. Mientras tanto, esto es
- * mucho mejor que nada.
+ * Se puede cambiar sin tocar código con la variable PRESUPUESTO_DIARIO.
+ *
+ * La cuenta la lleva Cloudflare D1 de forma atómica (ver registro.js), así
+ * que el tope es de verdad y no por instancia. El contador en memoria de
+ * abajo es solo el respaldo para cuando no hay base de datos.
  */
-const PRESUPUESTO_POR_DEFECTO = 60
+const PRESUPUESTO_POR_DEFECTO = 150
 /** A partir de aquí conviene avisar al dueño, antes de quedarse sin nada. */
 const AVISAR_AL = 0.7
 
