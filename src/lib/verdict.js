@@ -1,3 +1,4 @@
+import { derechoACompensacion, aerolineaDe } from './compensacion.js'
 /**
  * El veredicto es la respuesta a "¿va a llegar tarde tu avión?".
  *
@@ -59,6 +60,37 @@ export function minutesBetween(from, to) {
 }
 
 /**
+ * Minutos de retraso en la LLEGADA, que es el que cuenta para cobrar.
+ *
+ * El reglamento europeo mira la hora a la que pisas el destino, no la de
+ * salida. Salir dos horas tarde y recuperarlas en vuelo no da derecho a nada,
+ * y es la confusión más habitual.
+ *
+ * Se usan los instantes en UTC cuando están, porque un vuelo largo puede
+ * cruzar la medianoche y comparar "23:50" con "01:30" a pelo da cualquier
+ * cosa. Si no están, se cae a la diferencia con signo entre horas sueltas.
+ */
+export function retrasoDeLlegada(flight) {
+  const a = flight.arrival ?? {}
+  if (a.scheduledUtc && a.revisedUtc) {
+    return Math.round((new Date(a.revisedUtc) - new Date(a.scheduledUtc)) / 60_000)
+  }
+  return diferenciaConSigno(a.scheduled, a.revised ?? a.predicted)
+}
+
+/** ¿Le deben dinero por este vuelo? Las reglas, en compensacion.js. */
+export function compensacionDe(flight) {
+  return derechoACompensacion({
+    paisSalida: flight.route?.from?.pais,
+    paisLlegada: flight.route?.to?.pais,
+    aerolinea: aerolineaDe(flight.code),
+    distanciaKm: flight.distanceKm,
+    cancelado: flight.status === 'canceled',
+    retrasoLlegadaMin: retrasoDeLlegada(flight),
+  })
+}
+
+/**
  * Diferencia CON SIGNO entre dos horas "hh:mm", en minutos.
  *
  * Cuándo usar cuál, porque confundirlas ya ha costado un fallo en producción:
@@ -83,18 +115,6 @@ export function diferenciaConSigno(desde, hasta) {
   if (diff > 720) diff -= 1440
   if (diff < -720) diff += 1440
   return diff
-}
-
-/**
- * Compensación del reglamento (CE) 261/2004 por tramos de distancia.
- * Solo aplica en Europa: Estados Unidos no tiene equivalente, y por eso el
- * panel en inglés habla del reembolso automático del DOT en su lugar.
- */
-export function compensation(km) {
-  if (km == null) return null
-  if (km <= 1500) return '250 €'
-  if (km <= 3500) return '400 €'
-  return '600 €'
 }
 
 /** Salida efectiva: la revisada por la aerolínea si existe, si no la programada. */
@@ -189,7 +209,7 @@ function analyse(flight) {
 
   const { status } = flight
 
-  if (status === 'canceled') return { key: 'canceled', x: { ...base, compensation: compensation(flight.distanceKm) } }
+  if (status === 'canceled') return { key: 'canceled', x: base }
   if (status === 'canceledUncertain') return { key: 'canceledUncertain', x: base }
   if (status === 'diverted') return { key: 'diverted', x: base }
 
@@ -290,7 +310,17 @@ export function deriveVerdict(flight, copy) {
   const words = copy.verdict[key](flight, x)
   // Algunos estados eligen su tono según los datos, no solo según el estado.
   const tone = x.tone ?? TONE_BY_KEY[key]
-  return { key, tone, ...words, progress: x.progressPct ?? null, panel: buildPanelSafely(flight, x, key, copy) }
+  return {
+    key,
+    tone,
+    ...words,
+    progress: x.progressPct ?? null,
+    panel: buildPanelSafely(flight, x, key, copy),
+    // Va fuera del panel a propósito: puede aparecer con el vuelo cancelado,
+    // retrasado, en el aire o ya aterrizado, y en todos esos casos merece su
+    // propio sitio en pantalla y no un rincón del panel de uno de ellos.
+    compensacion: compensacionDe(flight),
+  }
 }
 
 /**

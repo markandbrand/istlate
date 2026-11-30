@@ -32,6 +32,9 @@ export const FORMATTERS = {
 
     plural: (n, one, many) => `${n} ${n === 1 ? one : many}`,
 
+    /** Las compensaciones europeas son en euros, se mire desde donde se mire. */
+    money: (euros) => `${euros} €`,
+
     weekday: weekdayIn('es-ES'),
   },
 
@@ -59,6 +62,9 @@ export const FORMATTERS = {
     minutes: (n) => `${n} min`,
 
     plural: (n, one, many) => `${n} ${n === 1 ? one : many}`,
+
+    /** Euros even in English: the EU regulation pays in euros. */
+    money: (euros) => `€${euros}`,
 
     weekday: weekdayIn('en-US'),
   },

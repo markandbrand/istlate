@@ -13,7 +13,7 @@ export const DEMO_CODE = 'AA1732'
 export const FIXTURES = {
   boarding: {
     code: 'DL 1544', status: 'gateClosed', airline: 'Delta',
-    route: { from: { city: 'Boston', iata: 'BOS' }, to: { city: 'Detroit', iata: 'DTW' } },
+    route: { from: { city: 'Boston', iata: 'BOS', pais: 'US' }, to: { city: 'Detroit', iata: 'DTW', pais: 'US' } },
     departure: { scheduled: '17:40', revised: '17:40', terminal: 'A', gate: 'A21' },
     arrival: { scheduled: '18:50', revised: '18:35', predicted: '18:59', terminal: 'McNamara' },
     aircraft: { reg: null, modeS: null, model: 'Airbus A220-300', ageYears: null },
@@ -22,7 +22,7 @@ export const FIXTURES = {
 
   late: {
     code: 'AA1732', status: 'delayed', airline: 'American',
-    route: { from: { city: 'Austin', iata: 'AUS' }, to: { city: 'Chicago', iata: 'ORD' } },
+    route: { from: { city: 'Austin', iata: 'AUS', pais: 'US' }, to: { city: 'Chicago', iata: 'ORD', pais: 'US' } },
     departure: { scheduled: '20:30', revised: '21:00', terminal: 'C', gate: null },
     arrival: { scheduled: '22:55', revised: '23:20', predicted: '23:35', terminal: '3' },
     aircraft: { reg: 'N823AA', model: 'Boeing 737 MAX 8', ageYears: 3.2 },
@@ -37,7 +37,7 @@ export const FIXTURES = {
 
   parked: {
     code: 'DL1200', status: 'expected', airline: 'Delta',
-    route: { from: { city: 'Atlanta', iata: 'ATL' }, to: { city: 'New York', iata: 'LGA' } },
+    route: { from: { city: 'Atlanta', iata: 'ATL', pais: 'US' }, to: { city: 'New York', iata: 'LGA', pais: 'US' } },
     departure: { scheduled: '21:00', revised: null, terminal: 'B', gate: 'B14' },
     arrival: { scheduled: '22:20', revised: null, predicted: '22:25', terminal: 'B' },
     aircraft: { reg: 'N351DN', model: 'Airbus A321neo', ageYears: 5.1 },
@@ -51,7 +51,7 @@ export const FIXTURES = {
 
   overnight: {
     code: 'WN482', status: 'expected', airline: 'Southwest',
-    route: { from: { city: 'Denver', iata: 'DEN' }, to: { city: 'Phoenix', iata: 'PHX' } },
+    route: { from: { city: 'Denver', iata: 'DEN', pais: 'US' }, to: { city: 'Phoenix', iata: 'PHX', pais: 'US' } },
     departure: { scheduled: '07:15', revised: null, terminal: 'C', gate: 'C38' },
     arrival: { scheduled: '08:45', revised: null, predicted: '08:47', terminal: '4' },
     aircraft: { reg: 'N7825A', model: 'Boeing 737-800', ageYears: 6.8 },
@@ -64,7 +64,7 @@ export const FIXTURES = {
 
   onTime: {
     code: 'UA694', status: 'expected', airline: 'United',
-    route: { from: { city: 'Chicago', iata: 'ORD' }, to: { city: 'Denver', iata: 'DEN' } },
+    route: { from: { city: 'Chicago', iata: 'ORD', pais: 'US' }, to: { city: 'Denver', iata: 'DEN', pais: 'US' } },
     departure: { scheduled: '19:40', revised: null, terminal: '1', gate: 'B6' },
     arrival: { scheduled: '20:55', revised: null, predicted: '20:58', terminal: null },
     aircraft: { reg: 'N26210', model: 'Boeing 737-900ER', ageYears: 9.4 },
@@ -78,7 +78,7 @@ export const FIXTURES = {
 
   risk: {
     code: 'NK1145', status: 'expected', airline: 'Spirit',
-    route: { from: { city: 'Fort Lauderdale', iata: 'FLL' }, to: { city: 'Newark', iata: 'EWR' } },
+    route: { from: { city: 'Fort Lauderdale', iata: 'FLL', pais: 'US' }, to: { city: 'Newark', iata: 'EWR', pais: 'US' } },
     departure: { scheduled: '18:20', revised: null, terminal: '4', gate: null },
     arrival: { scheduled: '21:20', revised: null, predicted: '21:38', terminal: null },
     aircraft: { reg: 'N905NK', model: 'Airbus A320', ageYears: 14.6 },
@@ -93,7 +93,7 @@ export const FIXTURES = {
 
   canceled: {
     code: 'AA4501', status: 'canceled', airline: 'American',
-    route: { from: { city: 'Charlotte', iata: 'CLT' }, to: { city: 'Boston', iata: 'BOS' } },
+    route: { from: { city: 'Charlotte', iata: 'CLT', pais: 'US' }, to: { city: 'Boston', iata: 'BOS', pais: 'US' } },
     departure: { scheduled: '16:45', revised: null, terminal: 'E', gate: null },
     arrival: { scheduled: '18:35', revised: null, predicted: null, terminal: null },
     aircraft: null, delayMin: 0, turnaroundMin: null, distanceKm: 1120, estimate: null, rotation: [],
@@ -101,7 +101,7 @@ export const FIXTURES = {
 
   canceledUncertain: {
     code: 'F91580', status: 'canceledUncertain', airline: 'Frontier',
-    route: { from: { city: 'Las Vegas', iata: 'LAS' }, to: { city: 'Cleveland', iata: 'CLE' } },
+    route: { from: { city: 'Las Vegas', iata: 'LAS', pais: 'US' }, to: { city: 'Cleveland', iata: 'CLE', pais: 'US' } },
     departure: { scheduled: '13:05', revised: null, terminal: null, gate: null },
     arrival: { scheduled: '16:15', revised: null, predicted: null, terminal: null },
     aircraft: null, delayMin: 0, turnaroundMin: null, lastCheckedMin: 2, estimate: null, rotation: [],
@@ -109,7 +109,7 @@ export const FIXTURES = {
 
   diverted: {
     code: 'AS512', status: 'diverted', airline: 'Alaska',
-    route: { from: { city: 'Boise', iata: 'BOI' }, to: { city: 'Seattle', iata: 'SEA' } },
+    route: { from: { city: 'Boise', iata: 'BOI', pais: 'US' }, to: { city: 'Seattle', iata: 'SEA', pais: 'US' } },
     departure: { scheduled: '20:10', revised: '22:30', terminal: 'N', gate: null },
     arrival: { scheduled: '21:20', revised: '23:40', predicted: '23:55', terminal: 'S' },
     aircraft: { reg: 'N624AS', model: 'Boeing 737-900', ageYears: 11.2 },
@@ -124,7 +124,7 @@ export const FIXTURES = {
 
   unassigned: {
     code: 'UA2201', status: 'unknown', airline: 'United',
-    route: { from: { city: 'Newark', iata: 'EWR' }, to: { city: 'San Francisco', iata: 'SFO' } },
+    route: { from: { city: 'Newark', iata: 'EWR', pais: 'US' }, to: { city: 'San Francisco', iata: 'SFO', pais: 'US' } },
     departure: { scheduled: '11:25', revised: null, terminal: 'C', gate: null },
     arrival: { scheduled: '14:30', revised: null, predicted: '14:38', terminal: '2' },
     aircraft: null, delayMin: 0, turnaroundMin: null, knownBy: '08:30', estimate: null, rotation: [],
@@ -141,7 +141,7 @@ export const FIXTURES = {
 
   gone: {
     code: 'DL2101', status: 'enRoute', airline: 'Delta',
-    route: { from: { city: 'New York', iata: 'LGA' }, to: { city: 'Atlanta', iata: 'ATL' } },
+    route: { from: { city: 'New York', iata: 'LGA', pais: 'US' }, to: { city: 'Atlanta', iata: 'ATL', pais: 'US' } },
     departure: { scheduled: '21:00', revised: '21:12', terminal: 'C', gate: 'C28' },
     aircraft: { reg: 'N195DN', model: 'Boeing 757-200', ageYears: 18.3 },
     delayMin: 12, turnaroundMin: null, hasCheckedBags: false, progressPct: 62,

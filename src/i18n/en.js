@@ -170,6 +170,24 @@ export default {
     ],
   },
 
+    /** EU compensation. See the Spanish file for why the wording is careful. */
+    compensacion: {
+      titulo: '⚖️ You may be owed money',
+      porRetraso:
+        'This flight is arriving three hours late or more. When that happens, EU rules usually entitle you to compensation, and it is money on top of your ticket: nothing gets deducted.',
+      porCancelacion:
+        'This flight is cancelled. EU rules usually entitle you to compensation, on top of a refund or a replacement flight.',
+      reducida:
+        'It is €300 rather than €600 because the delay stays under four hours: on long flights outside the European Union the amount is halved.',
+      puedesSolo:
+        'You can claim it yourself, for free, by writing to the airline. In Spain you have up to five years to do it, so there is less rush than it feels like.',
+      tambienSolo:
+        'You can also claim it yourself, for free, by writing to the airline. Anyone who handles it for you keeps a percentage of what they recover, in exchange for sparing you the paperwork.',
+      boton: (quien) => `Claim with ${quien}`,
+      aviso:
+        'Indicative. Nothing is payable if the cause was an extraordinary circumstance — storms, air traffic control strikes, airspace closures — nor, for cancellations, if you were told more than 14 days in advance.',
+    },
+
   ui: {
     progressLabel: (pct, arrival) => `${pct}% of the way through · lands around ${arrival}`,
     progressLanded: 'On the ground',

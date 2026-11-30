@@ -193,6 +193,16 @@ const city = (movement) =>
 const iata = (movement) => movement?.airport?.iata ?? movement?.airport?.icao ?? '—'
 
 /**
+ * País del aeropuerto, en código ISO de dos letras.
+ *
+ * Hace falta para una sola cosa, pero importante: saber si al vuelo le aplica
+ * el reglamento europeo de compensaciones. Si el proveedor no lo manda, se
+ * queda en null y entonces NO se promete ninguna indemnización. Más vale no
+ * decir nada que decirle a alguien que le deben 600 € y que luego no.
+ */
+const pais = (movement) => movement?.airport?.countryCode ?? null
+
+/**
  * Construye la rotación: los tramos que el avión vuela hoy antes del tuyo.
  *
  * @param {object} yourFlight  el vuelo del usuario (FlightContract)
@@ -324,8 +334,8 @@ export function toInternal(flight, aircraftFlights = [], aircraftInfo = null, ra
     status,
     airline: flight.airline?.name ?? null,
     route: {
-      from: { city: city(flight.departure), iata: iata(flight.departure) },
-      to: { city: city(flight.arrival), iata: iata(flight.arrival) },
+      from: { city: city(flight.departure), iata: iata(flight.departure), pais: pais(flight.departure) },
+      to: { city: city(flight.arrival), iata: iata(flight.arrival), pais: pais(flight.arrival) },
     },
     departure: {
       scheduled: hhmm(flight.departure?.scheduledTime),

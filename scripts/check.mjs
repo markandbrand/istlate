@@ -17,6 +17,8 @@ import { elQueSaleHoy, fechaPedida, handleFlightRequest } from '../src/lib/fligh
 import { guardarPrediccion, completarReales, sumarGasto } from '../src/lib/registro.js'
 import { codigoDeLaRuta, idiomaDeLaRuta, rutaDeVuelo } from '../src/lib/rutas.js'
 import { darDeAlta, darDeBaja, emailValido, normalizarEmail } from '../src/lib/suscriptores.js'
+import { derechoACompensacion, aerolineaDe } from '../src/lib/compensacion.js'
+import { afiliado } from '../src/data/afiliados.js'
 import { esperaEnTerminal } from '../src/data/airports.js'
 import es from '../src/i18n/es.js'
 import en from '../src/i18n/en.js'
@@ -653,6 +655,67 @@ for (const idioma of ['es', 'en']) {
     !/\[COMPLETAR cuando se contrate\]|\[TO BE COMPLETED once contracted\]/.test(textos),
     'queda un hueco visible en la política de privacidad')
 }
+
+// ---------------------------------------------------------------------------
+bloque('Compensación europea: antes callarse que prometer dinero que no es')
+
+const comp = (extra) => derechoACompensacion({
+  paisSalida: 'ES', paisLlegada: 'ES', aerolinea: 'IB',
+  distanciaKm: 300, retrasoLlegadaMin: 200, ...extra,
+})
+
+comprobar('un retraso de 3h o más dentro de la UE da derecho',
+  comp()?.euros === 250, JSON.stringify(comp()))
+comprobar('un retraso de 2h no da derecho a nada',
+  comp({ retrasoLlegadaMin: 120 }) === null, JSON.stringify(comp({ retrasoLlegadaMin: 120 })))
+comprobar('una cancelación da derecho sin mirar el retraso',
+  comp({ cancelado: true, retrasoLlegadaMin: null })?.motivo === 'cancelado',
+  JSON.stringify(comp({ cancelado: true, retrasoLlegadaMin: null })))
+
+// Lo que la versión anterior hacía mal: mirar solo la distancia.
+comprobar('un vuelo entre dos ciudades de EE.UU. NO cobra en Europa',
+  derechoACompensacion({ paisSalida: 'US', paisLlegada: 'US', aerolinea: 'DL', distanciaKm: 1200, cancelado: true }) === null,
+  'prometía dinero europeo por un vuelo doméstico estadounidense')
+
+// Saliendo de España con Delta: aplica igual. Con 4 h o más, los 600 enteros.
+comprobar('saliendo de la UE aplica con cualquier aerolínea del mundo',
+  comp({ paisLlegada: 'US', aerolinea: 'DL', distanciaKm: 6000, retrasoLlegadaMin: 260 })?.euros === 600,
+  JSON.stringify(comp({ paisLlegada: 'US', aerolinea: 'DL', distanciaKm: 6000, retrasoLlegadaMin: 260 })))
+
+comprobar('llegando a la UE SOLO si la aerolínea es europea',
+  derechoACompensacion({ paisSalida: 'US', paisLlegada: 'ES', aerolinea: 'AA', distanciaKm: 6000, retrasoLlegadaMin: 200 }) === null,
+  'promete dinero por una aerolínea no europea llegando a Europa')
+comprobar('y con una europea, sí',
+  derechoACompensacion({ paisSalida: 'US', paisLlegada: 'ES', aerolinea: 'IB', distanciaKm: 6000, retrasoLlegadaMin: 260 })?.euros === 600,
+  'no lo reconoce con Iberia')
+
+comprobar('más de 3.500 km fuera de la UE y menos de 4 h: la mitad',
+  derechoACompensacion({ paisSalida: 'US', paisLlegada: 'ES', aerolinea: 'IB', distanciaKm: 6000, retrasoLlegadaMin: 200 })?.euros === 300,
+  'no aplica la reducción a la mitad')
+
+comprobar('los tramos de distancia dentro de la UE',
+  comp({ distanciaKm: 2000, paisLlegada: 'DE' })?.euros === 400,
+  JSON.stringify(comp({ distanciaKm: 2000, paisLlegada: 'DE' })))
+
+comprobar('sin saber el país no se promete nada',
+  comp({ paisSalida: null }) === null, 'promete sin saber de dónde sale')
+
+// "FR1234" daba "FR1" y Ryanair se quedaba fuera de la lista de europeas.
+for (const [entrada, esperado] of [['IB 114', 'IB'], ['FR1234', 'FR'], ['I2 3456', 'I2'],
+                                   ['W6 777', 'W6'], ['EZY123', 'EZY'], ['', null]]) {
+  comprobar(`el código de "${entrada}" es ${esperado}`, aerolineaDe(entrada) === esperado,
+    String(aerolineaDe(entrada)))
+}
+
+// El hueco del afiliado está vacío y la web tiene que funcionar igual.
+comprobar('sin afiliado contratado no se inventa ningún enlace',
+  afiliado('reclamaciones') === null, 'hay un enlace de afiliado puesto sin acuerdo')
+
+const bloqueComp = leer('src/components/Compensacion.jsx')
+comprobar('el enlace de afiliado, cuando lo haya, irá marcado como patrocinado',
+  /rel="noopener nofollow sponsored"/.test(bloqueComp), 'falta el rel de afiliación')
+comprobar('y el bloque se enseña aunque no haya afiliado',
+  /socio \? c\.tambienSolo : c\.puedesSolo/.test(bloqueComp), 'el bloque depende del afiliado')
 
 // ---------------------------------------------------------------------------
 console.log(`\n${fallos === 0 ? '✅' : '❌'} ${pruebas - fallos}/${pruebas} comprobaciones correctas`)

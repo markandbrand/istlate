@@ -181,6 +181,30 @@ export default {
     ],
   },
 
+    /**
+     * Compensación europea. El texto más delicado de la web: habla de dinero.
+     *
+     * Nunca dice «te deben». Dice «suele dar derecho», porque no podemos
+     * saber si hubo circunstancias extraordinarias, que es lo que exime a la
+     * aerolínea. Prometer de más aquí le cuesta a alguien una tarde.
+     */
+    compensacion: {
+      titulo: '⚖️ Puede que te deban dinero',
+      porRetraso:
+        'Este vuelo llega con tres horas o más de retraso. En ese caso el reglamento europeo suele dar derecho a una compensación, y es dinero aparte del billete: no te lo descuentan de nada.',
+      porCancelacion:
+        'Este vuelo está cancelado. El reglamento europeo suele dar derecho a una compensación, además de la devolución del billete o de un vuelo alternativo.',
+      reducida:
+        'Son 300 € y no 600 porque el retraso se queda por debajo de las cuatro horas: en vuelos largos fuera de la Unión Europea la cantidad se reduce a la mitad.',
+      puedesSolo:
+        'Puedes reclamarlo tú mismo y gratis, escribiendo a la aerolínea. Tienes hasta cinco años para hacerlo en España, así que no corre tanta prisa como parece.',
+      tambienSolo:
+        'También puedes reclamarlo tú mismo y gratis escribiendo a la aerolínea. Quien lo lleva por ti se queda un porcentaje de lo que consiga, a cambio de que no te comas el papeleo.',
+      boton: (quien) => `Reclamar con ${quien}`,
+      aviso:
+        'Orientativo. No se cobra si la causa fue una circunstancia extraordinaria —temporal, huelga de controladores, cierre del espacio aéreo— ni, en cancelaciones, si te avisaron con más de 14 días de antelación.',
+    },
+
   ui: {
     progressLabel: (pct, llegada) => `${pct}% del tiempo de vuelo · aterriza sobre las ${llegada}`,
     progressLanded: 'Ya en tierra',
@@ -546,6 +570,24 @@ export default {
       note: 'Todavía no sabemos qué avión te tocará, pero sí sabemos cómo se comporta este vuelo normalmente. Cuando la aerolínea asigne avión, te contamos su rotación al detalle.',
     }),
 
+    /**
+     * Lo que te deben que NO es dinero.
+     *
+     * La compensación por cancelación tiene su propio bloque en pantalla
+     * (`Compensacion.jsx`), que es donde va el importe. Aquí van los derechos
+     * que casi nadie conoce y que no dependen de que la cancelación sea o no
+     * culpa de la aerolínea: el reembolso o el vuelo alternativo se los deben
+     * SIEMPRE, también en un temporal.
+     */
+    canceled: () => ({
+      label: '⚖️ Lo que te deben, pase lo que pase',
+      cards: [
+        { k: 'Billete', v: 'Te lo devuelven o te recolocan', accent: true },
+        { k: 'Mientras esperas', v: 'Comida y, si toca dormir, hotel' },
+      ],
+      note: 'Eliges tú entre que te devuelvan el dinero o que te lleven en otro vuelo lo antes posible: no lo elige la aerolínea. Y si la espera se alarga, tienen que darte de comer y, si hay que hacer noche, pagarte el hotel y el traslado. Esto te corresponde aunque la cancelación sea por un temporal y no haya compensación que reclamar.',
+    }),
+
     canceledUncertain: (fl) => ({
       label: '📡 Cómo de fresco es esto',
       cards: [
@@ -555,18 +597,6 @@ export default {
       note: 'Preferimos decirte que no lo sabemos seguro antes que darte un susto en falso o dejarte tirado en el aeropuerto.',
     }),
 
-    // Europa: reglamento (CE) 261/2004, compensación por tramos de distancia.
-    canceled: (fl, x) => {
-      if (!x.compensation) return null
-      return {
-      label: '⚖️ Lo que te pueden deber',
-      cards: [
-        { k: 'Distancia del vuelo', v: f.distance(fl.distanceKm) },
-        { k: 'Compensación orientativa', v: x.compensation, accent: true },
-      ],
-      note: 'Orientativo: no se cobra si la causa es una circunstancia extraordinaria (temporal, huelga de control aéreo) ni si te avisaron con más de 14 días. El reembolso del billete sí te corresponde siempre.',
-      }
-    },
 
     gone: (fl, x) => ({
       label: '🚪 Si vienes a recoger a alguien',
