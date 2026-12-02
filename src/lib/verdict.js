@@ -136,7 +136,7 @@ export function duracionDelVuelo(flight) {
   return min > 0 ? min : null
 }
 
-function flightProgress(flight, now = new Date()) {
+export function flightProgress(flight, now = new Date()) {
   if (flight.progressPct != null) return flight.progressPct
 
   // Con los instantes en UTC se mide de verdad, aunque el vuelo cruce husos

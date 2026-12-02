@@ -8,7 +8,7 @@
  *   npm run check
  */
 import { toInternal, buildEstimate, estadoSegunElReloj, instante } from '../src/lib/adapter.js'
-import { deriveVerdict, necesitaHistorial, diferenciaConSigno, minutesBetween, duracionDelVuelo } from '../src/lib/verdict.js'
+import { deriveVerdict, necesitaHistorial, diferenciaConSigno, minutesBetween, duracionDelVuelo, flightProgress } from '../src/lib/verdict.js'
 import { planDeRecogida, sePuedeRecoger } from '../src/lib/pickup.js'
 import { planDeSalida, sePuedeVolar } from '../src/lib/salida.js'
 import { antelacionEn } from '../src/data/airports.js'
@@ -730,14 +730,16 @@ const madJfk = {
 comprobar('la duración real es de 8 h, no de 2',
   duracionDelVuelo(madJfk) === 487, `${duracionDelVuelo(madJfk)} min`)
 
-const aLos34 = deriveVerdict(
-  { ...madJfk, code: 'IB 325', status: 'enRoute', route: { from: { iata: 'MAD' }, to: { iata: 'JFK' } } },
-  es,
-)
-// A los 34 minutos de vuelo va por el 7%, no por el 28%.
-comprobar('la barra de progreso no se dispara al cruzar husos',
-  aLos34.progress == null || aLos34.progress < 15,
-  `marca ${aLos34.progress}%`)
+// Con RELOJ FIJO, no con la hora real. La primera versión de esta prueba
+// usaba new Date() y pasó el día que se escribió; dos días después el vuelo
+// ya había aterrizado y marcaba 100%. Una prueba que caduca no comprueba
+// nada: solo avisa de que ha pasado el tiempo.
+const aLos34 = flightProgress(madJfk, new Date('2026-11-30T16:30:00Z'))
+comprobar('a los 34 minutos de un vuelo de 8 h va por el 7%, no por el 28%',
+  aLos34 === 7, `marca ${aLos34}%`)
+comprobar('a mitad de travesía, por la mitad',
+  flightProgress(madJfk, new Date('2026-11-30T20:00:00Z')) === 50,
+  `marca ${flightProgress(madJfk, new Date('2026-11-30T20:00:00Z'))}%`)
 
 comprobar('sin instantes no se inventa una duración',
   duracionDelVuelo({ departure: { scheduled: '10:00' }, arrival: { scheduled: '12:00' } }) === null,
