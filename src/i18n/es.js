@@ -217,6 +217,17 @@ export default {
       enlace: (quien) => `Ver tarifas de datos en ${quien} →`,
     },
 
+    /**
+     * Traslado al llegar. El texto dice también cuándo NO hace falta, que es
+     * lo que lo separa de un anuncio.
+     */
+    traslado: {
+      titulo: (ciudad) => `🚕 ¿Y del aeropuerto a ${ciudad || 'tu destino'}?`,
+      texto:
+        'Si llegas de noche, con maletas o sois varios, dejarlo reservado antes te ahorra la cola de taxis a horas raras y sabes el precio de antemano. Si viajas ligero y hay tren o metro, probablemente no te haga falta.',
+      enlace: (quien) => `Ver traslados en ${quien} →`,
+    },
+
   ui: {
     progressLabel: (pct, llegada) => `${pct}% del tiempo de vuelo · aterriza sobre las ${llegada}`,
     progressLanded: 'Ya en tierra',

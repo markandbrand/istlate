@@ -19,7 +19,7 @@ import { codigoDeLaRuta, idiomaDeLaRuta, rutaDeVuelo } from '../src/lib/rutas.js
 import { darDeAlta, darDeBaja, emailValido, normalizarEmail } from '../src/lib/suscriptores.js'
 import { derechoACompensacion, aerolineaDe } from '../src/lib/compensacion.js'
 import { afiliado } from '../src/data/afiliados.js'
-import { necesitaDatos } from '../src/lib/datos.js'
+import { necesitaDatos, necesitaTraslado } from '../src/lib/datos.js'
 import { esDeLaUE } from '../src/data/paises.js'
 import { esperaEnTerminal } from '../src/data/airports.js'
 import es from '../src/i18n/es.js'
@@ -779,6 +779,19 @@ for (const estado of ['arrived', 'canceled', 'diverted', 'canceledUncertain']) {
 }
 comprobar('sin saber el país de destino, no se ofrece',
   !necesitaDatos(aDonde(null)), 'la ofrece a ciegas')
+
+// El traslado es para quien ATERRIZA en otro país, no para quien va a
+// recoger: ese conduce él. Por eso vive en el plan de "es mi vuelo".
+const entre = (de, a, status = 'expected') => ({ status, route: { from: { pais: de }, to: { pais: a } } })
+comprobar('volando a otro país se ofrece traslado', necesitaTraslado(entre('ES', 'FR')), 'no lo ofrece')
+comprobar('dentro del mismo país, no', !necesitaTraslado(entre('ES', 'ES')), 'lo ofrece')
+comprobar('con el vuelo cancelado, no', !necesitaTraslado(entre('ES', 'FR', 'canceled')), 'lo ofrece')
+comprobar('sin saber los países, no', !necesitaTraslado(entre('ES', null)), 'lo ofrece a ciegas')
+
+// A París: traslado sí (otro país), eSIM no (sigue siendo la UE).
+comprobar('a París: traslado sí, eSIM no',
+  necesitaTraslado(entre('ES', 'FR')) && !necesitaDatos({ status: 'expected', route: { to: { pais: 'FR' } } }),
+  'las dos reglas no se distinguen')
 
 for (const clave of ['esim', 'traslado']) {
   const a = afiliado(clave)

@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { useI18n } from '../i18n/index.jsx'
 import { planDeSalida } from '../lib/salida.js'
+import { necesitaTraslado } from '../lib/datos.js'
+import Traslado from './Traslado.jsx'
 
 /** Límites razonables para el trayecto que escribe el usuario. */
 const TRAYECTO = { min: 1, max: 300 }
@@ -92,6 +94,8 @@ export default function DepartureMode({ flight, onVolver }) {
         </div>
 
         <p className="mt-4 mb-0 text-[12.5px] leading-[1.55] text-muted">{c.estimateNote}</p>
+
+        {necesitaTraslado(flight) && <Traslado flight={flight} />}
 
         <button
           type="button"

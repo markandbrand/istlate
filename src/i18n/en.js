@@ -197,6 +197,14 @@ export default {
       enlace: (quien) => `See data plans on ${quien} →`,
     },
 
+    /** Airport transfer on arrival. The copy also says when you do NOT need it. */
+    traslado: {
+      titulo: (ciudad) => `🚕 And from the airport to ${ciudad || 'your destination'}?`,
+      texto:
+        'If you land at night, with luggage, or there are several of you, booking ahead saves you the taxi queue at an awkward hour and you know the price up front. Travelling light with a train or metro at the other end? You probably do not need it.',
+      enlace: (quien) => `See transfers on ${quien} →`,
+    },
+
   ui: {
     progressLabel: (pct, arrival) => `${pct}% of the way through · lands around ${arrival}`,
     progressLanded: 'On the ground',
