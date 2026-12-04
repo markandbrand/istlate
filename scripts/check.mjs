@@ -707,9 +707,17 @@ for (const [entrada, esperado] of [['IB 114', 'IB'], ['FR1234', 'FR'], ['I2 3456
     String(aerolineaDe(entrada)))
 }
 
-// El hueco del afiliado está vacío y la web tiene que funcionar igual.
-comprobar('sin afiliado contratado no se inventa ningún enlace',
-  afiliado('reclamaciones') === null, 'hay un enlace de afiliado puesto sin acuerdo')
+// Un enlace de afiliado a medias es peor que ninguno: funciona igual y no
+// cobramos, sin que salte nada. Así que o está entero, o no está.
+const socio = afiliado('reclamaciones')
+comprobar('el afiliado de reclamaciones está entero o no está',
+  socio === null || (Boolean(socio.nombre) && socio.url.startsWith('https://')),
+  JSON.stringify(socio))
+comprobar('y su enlace lleva el identificador que nos paga',
+  socio === null || /[?&]a_aid=/.test(socio.url),
+  'falta a_aid: el enlace funcionaría pero no cobraríamos')
+comprobar('sin hueco configurado no se inventa ningún enlace',
+  afiliado('inventado') === null, 'devuelve algo para una clave que no existe')
 
 const bloqueComp = leer('src/components/Compensacion.jsx')
 comprobar('el enlace de afiliado, cuando lo haya, irá marcado como patrocinado',
