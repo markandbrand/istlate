@@ -52,6 +52,7 @@ export default {
         body: [
           'We use no cookies. No tracking, no analytics, no social media pixels. That is why you will never see a banner asking your permission for anything: there is nothing to permit.',
           'We do not know who you are when you arrive, and we do not follow you around other websites.',
+          'We do count how many visits the site gets, using Cloudflare Web Analytics. It sets no cookies, stores no IP address and builds no profile of you: it just adds up page views. It is the only way we have of knowing whether any of this is useful to anyone.',
           'We keep the language you picked in your own browser so we do not have to ask again. It never leaves your device, identifies nobody, and therefore needs no consent.',
         ],
       },

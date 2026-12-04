@@ -52,6 +52,7 @@ export default {
         body: [
           'No usamos cookies. Ni de seguimiento, ni de analítica, ni pixeles de redes sociales. Por eso no verás ningún cartel pidiéndote permiso para nada: no hay nada que permitir.',
           'No sabemos quién eres cuando entras y no te seguimos por otras webs.',
+          'Sí contamos cuántas visitas recibe la web, con Cloudflare Web Analytics. No pone cookies, no guarda tu dirección IP y no construye ningún perfil tuyo: solo suma páginas vistas. Es la única forma que tenemos de saber si esto le sirve a alguien.',
           'Guardamos en tu navegador el idioma que elegiste, para no volver a preguntártelo. Eso no sale de tu dispositivo, no identifica a nadie y por eso no necesita consentimiento.',
         ],
       },
