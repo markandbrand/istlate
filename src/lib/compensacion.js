@@ -1,3 +1,5 @@
+import { PAISES_UE as PAISES } from '../data/paises.js'
+
 /**
  * ¿Le deben dinero por este vuelo? Reglamento (CE) 261/2004.
  *
@@ -31,13 +33,6 @@
  * la aerolínea. Por eso los textos nunca dicen «te deben», dicen «suele dar
  * derecho» y avisan de esto.
  */
-
-/** UE más Islandia, Noruega y Suiza, que están dentro del reglamento. */
-const PAISES = new Set([
-  'AT', 'BE', 'BG', 'HR', 'CY', 'CZ', 'DK', 'EE', 'FI', 'FR', 'DE', 'GR',
-  'HU', 'IE', 'IT', 'LV', 'LT', 'LU', 'MT', 'NL', 'PL', 'PT', 'RO', 'SK',
-  'SI', 'ES', 'SE', 'IS', 'NO', 'CH',
-])
 
 /**
  * Aerolíneas europeas, por su código IATA.

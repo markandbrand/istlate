@@ -19,6 +19,8 @@ import { codigoDeLaRuta, idiomaDeLaRuta, rutaDeVuelo } from '../src/lib/rutas.js
 import { darDeAlta, darDeBaja, emailValido, normalizarEmail } from '../src/lib/suscriptores.js'
 import { derechoACompensacion, aerolineaDe } from '../src/lib/compensacion.js'
 import { afiliado } from '../src/data/afiliados.js'
+import { necesitaDatos } from '../src/lib/datos.js'
+import { esDeLaUE } from '../src/data/paises.js'
 import { esperaEnTerminal } from '../src/data/airports.js'
 import es from '../src/i18n/es.js'
 import en from '../src/i18n/en.js'
@@ -752,6 +754,37 @@ comprobar('a mitad de travesía, por la mitad',
 comprobar('sin instantes no se inventa una duración',
   duracionDelVuelo({ departure: { scheduled: '10:00' }, arrival: { scheduled: '12:00' } }) === null,
   'calcula una duración sin saber los husos')
+
+// ---------------------------------------------------------------------------
+bloque('La eSIM solo donde hace falta de verdad')
+
+const aDonde = (pais, status = 'expected') => ({ status, route: { to: { pais } } })
+
+// Lo importante: dentro de Europa NO se ofrece. Con una tarifa española el
+// roaming es gratis desde 2017, y cobrarle a alguien por un problema que no
+// tiene es justo lo que el aviso legal promete que no hacemos.
+for (const pais of ['IT', 'FR', 'DE', 'PT', 'ES', 'IS', 'NO', 'CH']) {
+  comprobar(`volando a ${pais} no se ofrece eSIM`, !necesitaDatos(aDonde(pais)), 'la ofrece')
+}
+for (const pais of ['US', 'MA', 'GB', 'TR', 'CL', 'JP']) {
+  comprobar(`volando a ${pais} sí se ofrece`, necesitaDatos(aDonde(pais)), 'no la ofrece')
+}
+
+comprobar('al Reino Unido sí, que ya no está en la UE', esDeLaUE('GB') === false, 'lo cuenta como UE')
+comprobar('da igual mayúsculas o minúsculas', esDeLaUE('es') === true, 'no tolera minúsculas')
+
+// Si ya aterrizó o no va a ir, no sirve de nada.
+for (const estado of ['arrived', 'canceled', 'diverted', 'canceledUncertain']) {
+  comprobar(`con el vuelo ${estado} no se ofrece`, !necesitaDatos(aDonde('US', estado)), 'la ofrece')
+}
+comprobar('sin saber el país de destino, no se ofrece',
+  !necesitaDatos(aDonde(null)), 'la ofrece a ciegas')
+
+for (const clave of ['esim', 'traslado']) {
+  const a = afiliado(clave)
+  comprobar(`el afiliado "${clave}" está entero o no está`,
+    a === null || (Boolean(a.nombre) && a.url.startsWith('https://')), JSON.stringify(a))
+}
 
 // ---------------------------------------------------------------------------
 console.log(`\n${fallos === 0 ? '✅' : '❌'} ${pruebas - fallos}/${pruebas} comprobaciones correctas`)

@@ -206,6 +206,17 @@ export default {
         'Orientativo. No se cobra si la causa fue una circunstancia extraordinaria —temporal, huelga de controladores, cierre del espacio aéreo— ni, en cancelaciones, si te avisaron con más de 14 días de antelación.',
     },
 
+    /**
+     * Tarjeta de datos. Tono bajo a propósito: es un apaño útil, no una
+     * noticia. Y se dice que es de pago, que no cueste trabajo entenderlo.
+     */
+    datos: {
+      titulo: (ciudad) => `📶 En ${ciudad || 'tu destino'} tu móvil no navega gratis`,
+      texto:
+        'Fuera de la Unión Europea tu tarifa deja de funcionar como en casa, y el roaming de tu operadora suele costar un disparate. Una tarjeta eSIM se activa desde el móvil en cinco minutos y no hay que cambiar nada físico.',
+      enlace: (quien) => `Ver tarifas de datos en ${quien} →`,
+    },
+
   ui: {
     progressLabel: (pct, llegada) => `${pct}% del tiempo de vuelo · aterriza sobre las ${llegada}`,
     progressLanded: 'Ya en tierra',

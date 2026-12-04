@@ -26,6 +26,35 @@ export const AFILIADOS = {
     nombre: 'AirHelp',
     url: 'https://www.airhelp.es/?utm_medium=affiliate&utm_source=pap&utm_campaign=aff-isitlate&utm_content=&a_aid=isitlate&a_bid=8b622f14',
   },
+
+  /**
+   * Tarjeta de datos (eSIM) para quien vuela FUERA de Europa.
+   *
+   * Dentro de la UE no se enseña, y es a propósito: con una tarifa española
+   * el roaming europeo es gratis, así que ofrecerle datos a alguien que vuela
+   * a Roma sería venderle algo que no necesita.
+   *
+   * Travelpayouts, 18% y cookie de 90 días. Enlace con Sub ID "vuelo" para
+   * poder saber desde qué parte de la web llegan los clics.
+   */
+  esim: {
+    nombre: 'Yesim',
+    url: 'https://yesim.tpx.lv/JFGYAKD4',
+  },
+
+  /**
+   * Traslado desde el aeropuerto para quien aterriza lejos de casa.
+   *
+   * OJO con el momento: NO es para quien va a recoger a alguien —ese conduce
+   * él y no necesita taxi—, sino para quien llega a un sitio donde no le
+   * espera nadie. Va en el plan de "es mi vuelo", no en el de recoger.
+   *
+   * Travelpayouts, 9-11% y cookie de 30 días.
+   */
+  traslado: {
+    nombre: 'Kiwitaxi',
+    url: 'https://kiwitaxi.tpx.lv/K2kahjzP',
+  },
 }
 
 /** El afiliado, solo si está configurado de verdad. */

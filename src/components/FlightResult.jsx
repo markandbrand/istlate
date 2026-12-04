@@ -4,8 +4,10 @@ import HistoryStrip from './HistoryStrip.jsx'
 import FlightProgress from './FlightProgress.jsx'
 import ShareButton from './ShareButton.jsx'
 import Compensacion from './Compensacion.jsx'
+import Datos from './Datos.jsx'
 import { TONES } from '../lib/tones.js'
 import { deriveVerdict } from '../lib/verdict.js'
+import { necesitaDatos } from '../lib/datos.js'
 import { useI18n } from '../i18n/index.jsx'
 
 /** Los cuatro datos de cabecera, derivados del vuelo. */
@@ -162,6 +164,8 @@ export default function FlightResult({ flight }) {
       )}
 
       <Compensacion compensacion={verdict.compensacion} />
+
+      {necesitaDatos(flight) && <Datos flight={flight} />}
 
       <ShareButton flight={flight} />
     </div>

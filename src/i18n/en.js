@@ -189,6 +189,14 @@ export default {
         'Indicative. Nothing is payable if the cause was an extraordinary circumstance — storms, air traffic control strikes, airspace closures — nor, for cancellations, if you were told more than 14 days in advance.',
     },
 
+    /** Data eSIM. Low-key on purpose: useful, not news. */
+    datos: {
+      titulo: (ciudad) => `📶 Your phone won't roam free in ${ciudad || 'your destination'}`,
+      texto:
+        "Outside the European Union your plan stops working the way it does at home, and your carrier's roaming usually costs a fortune. An eSIM activates from your phone in five minutes, with nothing physical to swap.",
+      enlace: (quien) => `See data plans on ${quien} →`,
+    },
+
   ui: {
     progressLabel: (pct, arrival) => `${pct}% of the way through · lands around ${arrival}`,
     progressLanded: 'On the ground',
