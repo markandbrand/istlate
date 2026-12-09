@@ -14,3 +14,34 @@ User-agent: *
 Allow: /
 Disallow: /vuelo/
 Disallow: /flight/
+
+# ---------------------------------------------------------------------------
+# Los robots que generan la vista previa al compartir un enlace SÍ pueden
+# entrar en las páginas de vuelo.
+#
+# No indexan nada: solo leen las etiquetas para pintar la tarjeta que se ve
+# en WhatsApp o Telegram. Y esa tarjeta es justo lo que hace que el enlace se
+# reenvíe, que es como llega la gente a esta web.
+#
+# No gastan cuota del proveedor: la vista previa se construye con nuestra
+# propia base de datos, no llamando a la API.
+User-agent: WhatsApp
+Allow: /
+
+User-agent: facebookexternalhit
+Allow: /
+
+User-agent: Twitterbot
+Allow: /
+
+User-agent: TelegramBot
+Allow: /
+
+User-agent: Slackbot-LinkExpanding
+Allow: /
+
+User-agent: LinkedInBot
+Allow: /
+
+User-agent: Discordbot
+Allow: /

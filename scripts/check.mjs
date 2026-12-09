@@ -800,5 +800,40 @@ for (const clave of ['esim', 'traslado']) {
 }
 
 // ---------------------------------------------------------------------------
+bloque('La vista previa al compartir cuenta el vuelo, no la web')
+
+const { vistaPrevia, conVistaPrevia } = await import('../src/lib/vistaPrevia.js')
+
+const filaIB = {
+  vuelo: 'IB325', origen: 'MAD', destino: 'JFK',
+  llegada_aerolinea: '19:15', llegada_prediccion: '18:22', salida_programada: '16:15',
+}
+const pIB = vistaPrevia(filaIB, 'es')
+comprobar('el título lleva vuelo y ruta', pIB.titulo === 'IB325 · MAD → JFK | IsItLate?', pIB.titulo)
+comprobar('y el texto, el desacuerdo con la aerolínea',
+  /19:15/.test(pIB.texto) && /18:22/.test(pIB.texto), pIB.texto)
+
+const sinPrediccion = vistaPrevia({ vuelo: 'IB1082', origen: 'VLC', destino: 'MAD', salida_programada: '17:55' }, 'es')
+comprobar('sin predicción, al menos la hora de salida', /17:55/.test(sinPrediccion.texto), sinPrediccion.texto)
+
+comprobar('sin datos no se inventa una tarjeta', vistaPrevia(null) === null, 'devuelve algo')
+comprobar('sin horas tampoco', vistaPrevia({ vuelo: 'XX1' }) === null, 'devuelve algo')
+
+// Que no se pueda colar HTML por el nombre de un aeropuerto.
+const malicioso = vistaPrevia({ vuelo: 'XX1', origen: '"><script>', destino: 'MAD', salida_programada: '10:00' }, 'es')
+comprobar('se escapan las comillas y los signos', !/<script>/.test(malicioso.titulo) && !/"/.test(malicioso.titulo),
+  malicioso.titulo)
+
+const htmlFalso = '<title>IsItLate?</title><meta property="og:title" content="viejo" /><meta property="og:description" content="viejo" />'
+const reescrito = conVistaPrevia(htmlFalso, pIB)
+comprobar('reescribe el título de la pestaña', /<title>IB325/.test(reescrito), reescrito.slice(0, 60))
+comprobar('y la etiqueta que lee WhatsApp', /og:title" content="IB325/.test(reescrito), reescrito)
+comprobar('sin tarjeta, el HTML se deja igual', conVistaPrevia(htmlFalso, null) === htmlFalso, 'lo toca')
+
+const robots = leer('public/robots.txt')
+comprobar('WhatsApp puede leer las páginas de vuelo', /User-agent: WhatsApp/.test(robots), 'no está permitido')
+comprobar('y los buscadores siguen sin poder', /Disallow: \/vuelo\//.test(robots), 'se ha levantado el bloqueo')
+
+// ---------------------------------------------------------------------------
 console.log(`\n${fallos === 0 ? '✅' : '❌'} ${pruebas - fallos}/${pruebas} comprobaciones correctas`)
 process.exit(fallos === 0 ? 0 : 1)

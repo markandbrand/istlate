@@ -22,7 +22,7 @@ export default function Traslado({ flight }) {
         href={socio.url}
         target="_blank"
         rel="noopener nofollow sponsored"
-        className="text-[13px] font-semibold text-blue underline underline-offset-2 hover:text-blue-hover"
+        className="mt-1 inline-block rounded-[11px] border-2 border-line bg-card px-[18px] py-3 text-[13.5px] font-semibold text-blue no-underline hover:border-blue hover:text-blue-hover"
       >
         {c.enlace(socio.nombre)}
       </a>
