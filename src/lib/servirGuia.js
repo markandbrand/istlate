@@ -1,0 +1,74 @@
+/**
+ * Sirve las guías con SU título y SU descripción en el HTML.
+ *
+ * Sin esto, todas las direcciones de la web devolverían el mismo index.html
+ * con el título de la portada, y para Google todas las páginas serían la
+ * misma. Es la diferencia entre tener contenido y que se note que lo tienes.
+ *
+ * No hace falta base de datos ni API: el texto de las guías está en el
+ * código, así que esto es gratis y no puede fallar por falta de datos.
+ */
+import { escaparTexto, reescribirMeta } from './vistaPrevia.js'
+import { GUIAS as GUIAS_ES } from '../content/guias.es.js'
+import { GUIAS as GUIAS_EN } from '../content/guias.en.js'
+
+const PORTADAS = {
+  es: { base: '/guias', guias: GUIAS_ES },
+  en: { base: '/guides', guias: GUIAS_EN },
+}
+
+const INDICE = {
+  es: {
+    titulo: 'Guías de derechos del pasajero | IsItLate?',
+    descripcion:
+      'Lo que de verdad te corresponde cuando un vuelo se cancela o llega tarde, explicado en lenguaje normal. Sin letra pequeña.',
+  },
+  en: {
+    titulo: 'Air passenger rights guides | IsItLate?',
+    descripcion:
+      'What you are actually owed when a flight is cancelled or lands late, in plain language. No small print.',
+  },
+}
+
+export async function servirGuia({ request, env, params }, idioma = 'es') {
+  const indice = await env.ASSETS.fetch(new URL('/', request.url))
+  const html = await indice.text()
+  const pagina = (cuerpo) =>
+    new Response(cuerpo, {
+      status: 200,
+      headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=600' },
+    })
+
+  try {
+    const { base, guias } = PORTADAS[idioma] ?? PORTADAS.es
+    const sitio = String(env?.SITE_URL ?? '').replace(/\/$/, '')
+    const slug = params?.slug ? String(params.slug).replace(/\/$/, '') : null
+
+    if (!slug) {
+      const i = INDICE[idioma] ?? INDICE.es
+      return pagina(
+        reescribirMeta(html, {
+          titulo: escaparTexto(i.titulo),
+          descripcion: escaparTexto(i.descripcion),
+          canonical: sitio ? `${sitio}${base}` : null,
+        }),
+      )
+    }
+
+    const guia = guias.find((g) => g.slug === slug)
+    // Una dirección inventada devuelve la página tal cual: la aplicación ya
+    // enseña el índice, y no conviene darle a Google un título falso.
+    if (!guia) return pagina(html)
+
+    return pagina(
+      reescribirMeta(html, {
+        titulo: escaparTexto(`${guia.titulo} | IsItLate?`),
+        descripcion: escaparTexto(guia.resumen),
+        canonical: sitio ? `${sitio}${base}/${guia.slug}` : null,
+      }),
+    )
+  } catch (err) {
+    console.warn('[isitlate] guía servida sin etiquetas propias:', err.message)
+    return pagina(html)
+  }
+}

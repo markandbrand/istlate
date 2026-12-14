@@ -12,6 +12,7 @@ import { lookupFlight } from './data/flightApi.js'
 import { useI18n } from './i18n/index.jsx'
 import { isDemoRequested } from './lib/mode.js'
 import LegalPage from './components/LegalPage.jsx'
+import GuiaPage from './components/GuiaPage.jsx'
 import { LEGAL_COMPLETO, LISTA_ESPERA_ACTIVA } from './data/legal.js'
 import {
   codigoDeLaRuta,
@@ -26,6 +27,23 @@ import { fijarCanonical } from './lib/canonical.js'
  * La URL manda sobre el idioma porque es el enlace que alguien te ha pasado:
  * quien abre /privacy espera leerla en inglés aunque navegue en español.
  */
+/**
+ * Las guías: /guias (índice) y /guias/lo-que-sea (una guía), con su gemelo
+ * en inglés. A diferencia de las legales no se pueden listar una a una,
+ * porque el final de la dirección sale del contenido.
+ */
+const GUIAS_BASE = { '/guias': 'es', '/guides': 'en' }
+
+function guiaDeLaRuta(ruta) {
+  for (const [base, locale] of Object.entries(GUIAS_BASE)) {
+    if (ruta === base || ruta === `${base}/`) return { locale, slug: null }
+    if (ruta.startsWith(`${base}/`)) {
+      return { locale, slug: ruta.slice(base.length + 1).replace(/\/$/, '') }
+    }
+  }
+  return null
+}
+
 const RUTAS_LEGALES = {
   '/privacidad': { locale: 'es', doc: 'privacy' },
   '/privacy': { locale: 'en', doc: 'privacy' },
@@ -142,6 +160,19 @@ export default function App() {
   // redirects del SPA ya mandan cualquier ruta a index.html, y aquí se decide
   // qué pintar.
   const ruta = typeof window !== 'undefined' ? window.location.pathname : ''
+  const guia = guiaDeLaRuta(ruta)
+  if (guia) {
+    return (
+      <>
+        <Sky />
+        <div className="relative z-[2] mx-auto max-w-[900px] px-6">
+          <GuiaPage forceLocale={guia.locale} slug={guia.slug} />
+          <SiteFooter />
+        </div>
+      </>
+    )
+  }
+
   const paginaLegal = RUTAS_LEGALES[ruta] ?? null
 
   if (paginaLegal) {

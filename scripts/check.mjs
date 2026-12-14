@@ -19,6 +19,9 @@ import { codigoDeLaRuta, idiomaDeLaRuta, rutaDeVuelo } from '../src/lib/rutas.js
 import { darDeAlta, darDeBaja, emailValido, normalizarEmail } from '../src/lib/suscriptores.js'
 import { derechoACompensacion, aerolineaDe } from '../src/lib/compensacion.js'
 import { afiliado } from '../src/data/afiliados.js'
+import { GUIAS as GUIAS_ES } from '../src/content/guias.es.js'
+import { GUIAS as GUIAS_EN } from '../src/content/guias.en.js'
+import { reescribirMeta } from '../src/lib/vistaPrevia.js'
 import { necesitaDatos, necesitaTraslado } from '../src/lib/datos.js'
 import { esDeLaUE } from '../src/data/paises.js'
 import { esperaEnTerminal } from '../src/data/airports.js'
@@ -926,6 +929,63 @@ comprobar('crea la tabla de estadísticas sola',
 
 comprobar('sin base de datos no hace nada',
   JSON.stringify(await consolidarYCaducar({})) === '{"consolidadas":0,"borradas":0}', 'hace algo')
+
+// ---------------------------------------------------------------------------
+bloque('Las guías: el contenido que tiene que traer gente')
+
+comprobar('hay guías en los dos idiomas', GUIAS_ES.length > 0 && GUIAS_ES.length === GUIAS_EN.length,
+  `es: ${GUIAS_ES.length}, en: ${GUIAS_EN.length}`)
+
+// El sitemap empareja las guías POR POSICIÓN, así que los dos archivos
+// tienen que ir en el mismo orden o le diremos a Google que una guía de
+// cancelaciones y otra de retrasos son la misma página.
+GUIAS_ES.forEach((g, i) => {
+  comprobar(`la guía ${i + 1} trata de lo mismo en los dos idiomas`,
+    g.breve.toLowerCase().includes('cancel') === GUIAS_EN[i].breve.toLowerCase().includes('cancel'),
+    `${g.breve} / ${GUIAS_EN[i].breve}`)
+})
+
+for (const [idioma, guias] of [['es', GUIAS_ES], ['en', GUIAS_EN]]) {
+  const slugs = guias.map((g) => g.slug)
+  comprobar(`${idioma}: no hay dos guías con la misma dirección`,
+    new Set(slugs).size === slugs.length, slugs.join(', '))
+
+  for (const g of guias) {
+    comprobar(`${idioma}/${g.slug}: la dirección es limpia`,
+      /^[a-z0-9-]+$/.test(g.slug), g.slug)
+    comprobar(`${idioma}/${g.slug}: tiene título y resumen para Google`,
+      Boolean(g.titulo) && Boolean(g.resumen) && g.resumen.length <= 220,
+      `resumen de ${g.resumen?.length} caracteres`)
+
+    // Contenido flojo es justo el motivo por el que Travelpayouts nos
+    // rechazó Booking y DiscoverCars. Una guía de cuatro frases no sirve.
+    const palabras = g.secciones
+      .flatMap((x) => [...(x.body ?? []), ...(x.list ?? [])])
+      .join(' ')
+      .split(/\s+/).length
+    comprobar(`${idioma}/${g.slug}: no es contenido de relleno`,
+      g.secciones.length >= 5 && palabras >= 350,
+      `${g.secciones.length} secciones, ${palabras} palabras`)
+  }
+}
+
+// Una guía que acaba en un punto final es tráfico tirado a la basura.
+const paginaGuia = leer('src/components/GuiaPage.jsx')
+comprobar('toda guía termina mandando al buscador',
+  /ctaBoton/.test(paginaGuia) && /href="\/"/.test(paginaGuia), 'falta la llamada a la acción')
+
+// Cada página con su título, o para Google todas son la misma.
+const html = '<title>x</title><meta name="description" content="x" /><link rel="canonical" href="x" />'
+const rehecho = reescribirMeta(html, { titulo: 'Mi guía', descripcion: 'Resumen', canonical: 'https://isitlate.app/guias/x' })
+comprobar('cada página puede llevar su propio título', /<title>Mi guía<\/title>/.test(rehecho), rehecho)
+comprobar('su propia descripción', /content="Resumen"/.test(rehecho), rehecho)
+comprobar('y su propia dirección oficial', /href="https:\/\/isitlate\.app\/guias\/x"/.test(rehecho), rehecho)
+comprobar('sin datos no toca nada', reescribirMeta(html, {}) === html, 'lo toca igual')
+
+comprobar('el sitemap saca las guías del propio contenido',
+  /guias\.es\.js/.test(leer('vite.config.js')), 'las guías no entran solas en el sitemap')
+comprobar('y los buscadores SÍ pueden leerlas',
+  !/Disallow: \/guias/.test(leer('public/robots.txt')), 'las guías están bloqueadas a Google')
 
 // ---------------------------------------------------------------------------
 console.log(`\n${fallos === 0 ? '✅' : '❌'} ${pruebas - fallos}/${pruebas} comprobaciones correctas`)

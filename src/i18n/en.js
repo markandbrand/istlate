@@ -205,6 +205,18 @@ export default {
       enlace: (quien) => `See transfers on ${quien} →`,
     },
 
+    /** Wrapper copy for the guides. The guides live in src/content/. */
+    guias: {
+      updated: 'Last updated:',
+      indiceTitulo: 'Guides',
+      indiceTexto:
+        'What you are actually owed when a flight goes wrong, explained the way a friend who knows would tell you. No small print, and we say when you are owed nothing too.',
+      ctaTitulo: 'And how is your flight today?',
+      ctaTexto:
+        'Type your flight number and we will tell you, in plain language, whether it leaves on time, when it really lands, and if you are owed money.',
+      ctaBoton: 'Check my flight',
+    },
+
   ui: {
     progressLabel: (pct, arrival, ciudad) =>
       `${pct}% of the way through · lands around ${arrival}${ciudad ? `, ${ciudad} time` : ''}`,
@@ -278,6 +290,7 @@ export default {
     footer: 'IsItLate? — demo on sample data · not wired up to a live flight provider yet',
     footerLive: 'IsItLate? · Flight data by AeroDataBox',
     footerPrivacy: 'Privacy policy',
+    footerGuias: 'Guides',
     footerTerms: 'Legal notice',
     years: (n) => `${n.toLocaleString('en-US')} yrs`,
   },

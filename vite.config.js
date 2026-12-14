@@ -114,19 +114,45 @@ function sitemap(env) {
       // Google que indexara justo lo que le estamos pidiendo que ignore.
       if (provisional) return
       const { writeFile, readFile } = await import('node:fs/promises')
+
+      // Las guías salen del propio contenido, así que añadir una guía nueva
+      // la mete sola en el sitemap. Ni una lista que mantener a mano.
+      const { GUIAS: guiasEs } = await import('./src/content/guias.es.js')
+      const { GUIAS: guiasEn } = await import('./src/content/guias.en.js')
+
       const paginas = [
         { ruta: '/', prioridad: '1.0', cambia: 'daily' },
+        // Las guías son lo que tiene que encontrar Google: van por delante
+        // de las legales en prioridad.
+        { ruta: '/guias', prioridad: '0.8', cambia: 'weekly', idioma: 'es' },
+        { ruta: '/guides', prioridad: '0.8', cambia: 'weekly', idioma: 'en' },
+        ...guiasEs.map((g) => ({ ruta: `/guias/${g.slug}`, prioridad: '0.7', cambia: 'monthly', idioma: 'es' })),
+        ...guiasEn.map((g) => ({ ruta: `/guides/${g.slug}`, prioridad: '0.7', cambia: 'monthly', idioma: 'en' })),
         { ruta: '/privacidad', prioridad: '0.3', cambia: 'yearly', idioma: 'es' },
         { ruta: '/privacy', prioridad: '0.3', cambia: 'yearly', idioma: 'en' },
         { ruta: '/aviso-legal', prioridad: '0.3', cambia: 'yearly', idioma: 'es' },
         { ruta: '/legal-notice', prioridad: '0.3', cambia: 'yearly', idioma: 'en' },
       ]
+      // Cada página con su equivalente en el otro idioma, para que Google
+      // sepa que son la misma cosa y no contenido duplicado.
       const parejas = {
+        '/guias': ['/guias', '/guides'],
+        '/guides': ['/guias', '/guides'],
         '/privacidad': ['/privacidad', '/privacy'],
         '/privacy': ['/privacidad', '/privacy'],
         '/aviso-legal': ['/aviso-legal', '/legal-notice'],
         '/legal-notice': ['/aviso-legal', '/legal-notice'],
       }
+      // Las guías se emparejan por su posición: la primera en español es la
+      // primera en inglés. Por eso los dos archivos tienen que ir en el
+      // mismo orden, y hay una comprobación que lo vigila.
+      guiasEs.forEach((g, i) => {
+        const en = guiasEn[i]
+        if (!en) return
+        const par = [`/guias/${g.slug}`, `/guides/${en.slug}`]
+        parejas[par[0]] = par
+        parejas[par[1]] = par
+      })
       const alternas = ([es, en]) => `    <xhtml:link rel="alternate" hreflang="es" href="${url}${es}" />
     <xhtml:link rel="alternate" hreflang="en" href="${url}${en}" />`
       const cuerpo = paginas

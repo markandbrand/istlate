@@ -16,7 +16,7 @@
  * fila está ahí. Coste en cuota: cero.
  */
 
-const escapar = (t) =>
+export const escaparTexto = (t) =>
   String(t ?? '')
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
@@ -57,7 +57,36 @@ export function vistaPrevia(fila, idioma = 'es') {
     return null
   }
 
-  return { titulo: escapar(`${titulo} | IsItLate?`), texto: escapar(texto) }
+  return { titulo: escaparTexto(`${titulo} | IsItLate?`), texto: escaparTexto(texto) }
+}
+
+/**
+ * Reescribe las etiquetas que leen Google y los robots de las redes.
+ *
+ * Esta web sirve el mismo index.html para todas las direcciones, así que sin
+ * esto todas tendrían el título de la portada. Para un buscador eso significa
+ * que todas las páginas parecen la misma.
+ */
+export function reescribirMeta(html, { titulo, descripcion, canonical } = {}) {
+  let salida = html
+  if (titulo) {
+    salida = salida
+      .replace(/<title>[^<]*<\/title>/i, `<title>${titulo}</title>`)
+      .replace(/(<meta\s+property="og:title"\s+content=")[^"]*(")/i, `$1${titulo}$2`)
+      .replace(/(<meta\s+name="twitter:title"\s+content=")[^"]*(")/i, `$1${titulo}$2`)
+  }
+  if (descripcion) {
+    salida = salida
+      .replace(/(<meta\s+property="og:description"\s+content=")[^"]*(")/i, `$1${descripcion}$2`)
+      .replace(/(<meta\s+name="twitter:description"\s+content=")[^"]*(")/i, `$1${descripcion}$2`)
+      .replace(/(<meta\s+name="description"\s+content=")[^"]*(")/i, `$1${descripcion}$2`)
+  }
+  if (canonical) {
+    salida = salida
+      .replace(/(<link\s+rel="canonical"\s+href=")[^"]*(")/i, `$1${canonical}$2`)
+      .replace(/(<meta\s+property="og:url"\s+content=")[^"]*(")/i, `$1${canonical}$2`)
+  }
+  return salida
 }
 
 /** Reescribe las etiquetas de vista previa del HTML. */

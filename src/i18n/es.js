@@ -228,6 +228,18 @@ export default {
       enlace: (quien) => `Ver traslados en ${quien} →`,
     },
 
+    /** Textos del contenedor de guías. Las guías están en src/content/. */
+    guias: {
+      updated: 'Última actualización:',
+      indiceTitulo: 'Guías',
+      indiceTexto:
+        'Lo que de verdad te corresponde cuando un vuelo se tuerce, explicado como te lo contaría un amigo que se lo sabe. Sin letra pequeña y diciendo también cuándo no te deben nada.',
+      ctaTitulo: '¿Y tu vuelo de hoy, cómo va?',
+      ctaTexto:
+        'Pon tu número de vuelo y te decimos en lenguaje normal si sale a su hora, cuándo aterriza de verdad y si te deben dinero.',
+      ctaBoton: 'Mirar mi vuelo',
+    },
+
   ui: {
     progressLabel: (pct, llegada, ciudad) =>
       `${pct}% del tiempo de vuelo · aterriza sobre las ${llegada}${ciudad ? `, hora de ${ciudad}` : ''}`,
@@ -305,6 +317,7 @@ export default {
     footer: 'IsItLate? — demo con datos de ejemplo · sin conexión a proveedores de vuelo reales todavía',
     footerLive: 'IsItLate? · Datos de vuelo de AeroDataBox',
     footerPrivacy: 'Política de privacidad',
+    footerGuias: 'Guías',
     footerTerms: 'Aviso legal',
     years: (n) => `${n.toLocaleString('es-ES')} años`,
   },

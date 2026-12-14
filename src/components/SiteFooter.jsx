@@ -33,6 +33,13 @@ export default function SiteFooter() {
       </a>
       <span aria-hidden="true">·</span>
       <a
+        href={locale === 'en' ? '/guides' : '/guias'}
+        className="underline underline-offset-2 hover:text-blue"
+      >
+        {t.footerGuias}
+      </a>
+      <span aria-hidden="true">·</span>
+      <a
         href={locale === 'en' ? '/legal-notice' : '/aviso-legal'}
         className="underline underline-offset-2 hover:text-blue"
       >
