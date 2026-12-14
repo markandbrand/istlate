@@ -1,4 +1,7 @@
 @import "tailwindcss";
+/* Tipografías propias. Antes se pedían a Google y eso mandaba la IP de cada
+   visitante a sus servidores; ver el comentario de src/fonts.css. */
+@import "./fonts.css";
 
 /* Paleta y tipografías originales de la demo, ahora como tokens de Tailwind. */
 @theme {

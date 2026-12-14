@@ -128,6 +128,38 @@ export const effectiveDeparture = (flight) =>
  * predicción de llegada. Los fixtures pueden fijarlo a mano porque sus horas
  * no llevan fecha y compararlas con el reloj real daría cualquier cosa.
  */
+/**
+ * Desfase en minutos entre la hora local y la UTC de un mismo momento.
+ * O sea, en qué huso horario está ese aeropuerto en ese instante.
+ */
+function desfase(localHHMM, utcIso) {
+  if (!localHHMM || !utcIso) return null
+  const [h, m] = localHHMM.split(':').map(Number)
+  const d = new Date(utcIso)
+  if (Number.isNaN(d.getTime())) return null
+  let diff = h * 60 + m - (d.getUTCHours() * 60 + d.getUTCMinutes())
+  if (diff > 720) diff -= 1440
+  if (diff < -720) diff += 1440
+  return diff
+}
+
+/**
+ * ¿Este vuelo cambia de huso horario?
+ *
+ * Importa para no engañar a nadie. En el IB325 Madrid - Nueva York se leía
+ * "sale 16:56, aterriza 19:03" y cualquiera calcula dos horas de vuelo. Son
+ * ocho horas y siete minutos: las dos horas aparentes son el cambio de hora.
+ *
+ * Cuando esto es cierto, la ficha dice de qué ciudad es cada hora y enseña
+ * la duración, que es lo que mata la confusión de raíz.
+ */
+export function cruzaHusos(flight) {
+  const salida = desfase(flight?.departure?.scheduled, flight?.departure?.scheduledUtc)
+  const llegada = desfase(flight?.arrival?.scheduled, flight?.arrival?.scheduledUtc)
+  if (salida == null || llegada == null) return false
+  return salida !== llegada
+}
+
 export function duracionDelVuelo(flight) {
   const salida = flight.departure?.revisedUtc ?? flight.departure?.scheduledUtc
   const llegada = flight.arrival?.predictedUtc ?? flight.arrival?.revisedUtc ?? flight.arrival?.scheduledUtc

@@ -229,7 +229,8 @@ export default {
     },
 
   ui: {
-    progressLabel: (pct, llegada) => `${pct}% del tiempo de vuelo · aterriza sobre las ${llegada}`,
+    progressLabel: (pct, llegada, ciudad) =>
+      `${pct}% del tiempo de vuelo · aterriza sobre las ${llegada}${ciudad ? `, hora de ${ciudad}` : ''}`,
     progressLanded: 'Ya en tierra',
     realData: (when) => `Datos reales de este vuelo, consultados el ${when}`,
     eyebrow: '● modo demo · datos de ejemplo',
@@ -252,6 +253,10 @@ export default {
     switcherBlurb:
       'Sin datos reales no hay forma de provocar una cancelación o un desvío, así que aquí tienes los diez escenarios que el producto sabe contar.',
     metaScheduled: 'Salida oficial',
+    metaDuration: 'Duración',
+    /* De qué ciudad es la hora que se enseña. Solo sale cuando el vuelo
+       cambia de huso, que es cuando confunde. */
+    horaDe: (ciudad) => (ciudad ? `hora de ${ciudad}` : 'hora local'),
     metaTerminal: 'Terminal',
     metaGate: 'Puerta',
     metaDelay: 'Retraso acum.',

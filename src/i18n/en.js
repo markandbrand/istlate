@@ -206,7 +206,8 @@ export default {
     },
 
   ui: {
-    progressLabel: (pct, arrival) => `${pct}% of the way through · lands around ${arrival}`,
+    progressLabel: (pct, arrival, ciudad) =>
+      `${pct}% of the way through · lands around ${arrival}${ciudad ? `, ${ciudad} time` : ''}`,
     progressLanded: 'On the ground',
     realData: (when) => `Real data for this flight, pulled on ${when}`,
     eyebrow: '● demo mode · sample data',
@@ -227,6 +228,8 @@ export default {
     switcherBlurb:
       "Without live data there's no way to make a cancellation or a diversion happen, so here are the ten situations this thing knows how to explain.",
     metaScheduled: 'Scheduled',
+    metaDuration: 'Flight time',
+    horaDe: (ciudad) => (ciudad ? `${ciudad} time` : 'local time'),
     metaTerminal: 'Terminal',
     metaGate: 'Gate',
     metaDelay: "Delay so far",

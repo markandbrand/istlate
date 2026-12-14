@@ -8,7 +8,7 @@
  *   npm run check
  */
 import { toInternal, buildEstimate, estadoSegunElReloj, instante } from '../src/lib/adapter.js'
-import { deriveVerdict, necesitaHistorial, diferenciaConSigno, minutesBetween, duracionDelVuelo, flightProgress } from '../src/lib/verdict.js'
+import { deriveVerdict, necesitaHistorial, diferenciaConSigno, minutesBetween, duracionDelVuelo, flightProgress, cruzaHusos } from '../src/lib/verdict.js'
 import { planDeRecogida, sePuedeRecoger } from '../src/lib/pickup.js'
 import { planDeSalida, sePuedeVolar } from '../src/lib/salida.js'
 import { antelacionEn } from '../src/data/airports.js'
@@ -833,6 +833,61 @@ comprobar('sin tarjeta, el HTML se deja igual', conVistaPrevia(htmlFalso, null) 
 const robots = leer('public/robots.txt')
 comprobar('WhatsApp puede leer las páginas de vuelo', /User-agent: WhatsApp/.test(robots), 'no está permitido')
 comprobar('y los buscadores siguen sin poder', /Disallow: \/vuelo\//.test(robots), 'se ha levantado el bloqueo')
+
+// ---------------------------------------------------------------------------
+bloque('Las tipografías son nuestras, no de Google')
+
+// Pedirlas a fonts.googleapis.com mandaba la IP de cada visitante a Google
+// sin que nadie se enterara, y eso contradice la política de privacidad, que
+// está publicada con nombre, NIF y domicilio del titular. En Europa ha
+// habido multas por esto. Se busca un enlace de verdad, no la palabra: el
+// propio index.html la menciona en un comentario que avisa de no volver.
+const htmlIndice = leer('index.html')
+const cssPrincipal = leer('src/index.css')
+const urlAGoogle = /(?:href|src)=["']https:\/\/fonts\.(googleapis|gstatic)|url\(["']?https:\/\/fonts\./
+
+comprobar('el HTML no pide tipografías a Google',
+  !urlAGoogle.test(htmlIndice), 'ha vuelto un enlace a fonts.googleapis.com')
+comprobar('y el CSS tampoco',
+  !urlAGoogle.test(cssPrincipal + leer('src/fonts.css')), 'hay una url a Google en el CSS')
+comprobar('las tipografías se sirven desde nuestro dominio',
+  /url\(\/fonts\/[a-z0-9-]+\.woff2\)/.test(leer('src/fonts.css')),
+  'las rutas de las tipografías no son locales')
+
+// ---------------------------------------------------------------------------
+bloque('Decir de qué ciudad es cada hora cuando el vuelo cambia de huso')
+
+const madJfk2 = {
+  departure: { scheduled: '16:15', scheduledUtc: '2026-11-30T15:15:00Z' },
+  arrival: { scheduled: '19:15', scheduledUtc: '2026-12-01T00:15:00Z' },
+}
+comprobar('Madrid - Nueva York cruza husos', cruzaHusos(madJfk2), 'dice que no')
+comprobar('y dura 9 h, no 3', duracionDelVuelo(madJfk2) === 540, `${duracionDelVuelo(madJfk2)} min`)
+
+comprobar('Valencia - Madrid no cruza husos',
+  !cruzaHusos({
+    departure: { scheduled: '17:55', scheduledUtc: '2026-11-30T16:55:00Z' },
+    arrival: { scheduled: '19:00', scheduledUtc: '2026-11-30T18:00:00Z' },
+  }), 'dice que sí')
+
+// Canarias: mismo país, una hora menos. Tiene que detectarlo.
+comprobar('Madrid - Canarias sí cruza husos',
+  cruzaHusos({
+    departure: { scheduled: '10:00', scheduledUtc: '2026-11-30T09:00:00Z' },
+    arrival: { scheduled: '11:30', scheduledUtc: '2026-11-30T11:30:00Z' },
+  }), 'no lo detecta')
+
+comprobar('sin los instantes en UTC no se inventa nada',
+  !cruzaHusos({ departure: { scheduled: '10:00' }, arrival: { scheduled: '12:00' } }),
+  'dice que cruza sin saberlo')
+
+// Que el texto del progreso sepa decir la ciudad, y sepa callarse.
+comprobar('el progreso nombra la ciudad cuando hace falta',
+  /hora de Nueva York/.test(es.ui.progressLabel(28, '19:03', 'Nueva York')),
+  es.ui.progressLabel(28, '19:03', 'Nueva York'))
+comprobar('y no la nombra cuando no cruza husos',
+  !/hora de/.test(es.ui.progressLabel(28, '19:03', null)),
+  es.ui.progressLabel(28, '19:03', null))
 
 // ---------------------------------------------------------------------------
 console.log(`\n${fallos === 0 ? '✅' : '❌'} ${pruebas - fallos}/${pruebas} comprobaciones correctas`)

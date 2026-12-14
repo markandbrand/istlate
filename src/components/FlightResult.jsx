@@ -6,17 +6,30 @@ import ShareButton from './ShareButton.jsx'
 import Compensacion from './Compensacion.jsx'
 import Datos from './Datos.jsx'
 import { TONES } from '../lib/tones.js'
-import { deriveVerdict } from '../lib/verdict.js'
+import { deriveVerdict, cruzaHusos, duracionDelVuelo } from '../lib/verdict.js'
 import { necesitaDatos } from '../lib/datos.js'
 import { useI18n } from '../i18n/index.jsx'
 
-/** Los cuatro datos de cabecera, derivados del vuelo. */
+/**
+ * Los datos de cabecera.
+ *
+ * Cuando el vuelo cambia de huso horario se añaden dos cosas: de qué ciudad
+ * es la hora de salida, y cuánto dura el vuelo. Sin eso, "sale 16:56 y
+ * aterriza 19:03" parece un vuelo de dos horas cuando son ocho.
+ */
 function metaItems(flight, t, fmt) {
+  const cruza = cruzaHusos(flight)
+  const duracion = duracionDelVuelo(flight)
   return [
-    { label: t.metaScheduled, value: fmt.time(flight.departure.scheduled) },
+    {
+      label: t.metaScheduled,
+      value: fmt.time(flight.departure.scheduled),
+      nota: cruza ? t.horaDe(flight.route?.from?.city) : null,
+    },
     { label: t.metaTerminal, value: flight.departure.terminal ?? '—' },
     { label: t.metaGate, value: flight.departure.gate ?? '—' },
     { label: t.metaDelay, value: flight.delayMin > 0 ? `+${flight.delayMin} min` : t.noDelay },
+    ...(cruza && duracion ? [{ label: t.metaDuration, value: fmt.duration(duracion) }] : []),
   ]
 }
 
@@ -81,7 +94,11 @@ export default function FlightResult({ flight }) {
           label={
             verdict.progress >= 100
               ? t.progressLanded
-              : t.progressLabel(verdict.progress, fmt.time(flight.arrival?.predicted ?? flight.estimate?.from))
+              : t.progressLabel(
+                  verdict.progress,
+                  fmt.time(flight.arrival?.predicted ?? flight.estimate?.from),
+                  cruzaHusos(flight) ? flight.route?.to?.city : null,
+                )
           }
         />
       )}
@@ -93,6 +110,9 @@ export default function FlightResult({ flight }) {
               {item.label}
             </div>
             <div className="font-mono text-[15px] font-semibold">{item.value}</div>
+            {item.nota && (
+              <div className="mt-0.5 text-[11px] leading-tight text-muted">{item.nota}</div>
+            )}
           </div>
         ))}
       </div>

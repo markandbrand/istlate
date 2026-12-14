@@ -82,12 +82,13 @@
 
     <meta name="theme-color" content="#cfe9fb" />
 
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap"
-      rel="stylesheet"
-    />
+    <!--
+      Las tipografías ya no se piden a Google: van en nuestro propio dominio
+      y se compilan dentro de la hoja de estilos (src/fonts.css). Antes, cada
+      visitante le mandaba su IP a Google sin saberlo, y eso contradecía la
+      política de privacidad. No volver a poner aquí un enlace a
+      fonts.googleapis.com.
+    -->
   </head>
   <body>
     <div id="root"></div>
