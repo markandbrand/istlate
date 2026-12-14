@@ -18,6 +18,8 @@
  * diga quién buscó qué. Solo datos del vuelo, que son públicos.
  */
 
+import { diferenciaConSigno } from './verdict.js'
+
 /** ¿Hay base de datos enchufada? */
 export const hayBaseDeDatos = (env) => Boolean(env?.DB?.prepare)
 
@@ -154,5 +156,137 @@ export async function marcarAvisado(env) {
     await env.DB.prepare('UPDATE gasto SET avisado = 1 WHERE dia = ?').bind(dia).run()
   } catch (err) {
     console.warn('[isitlate] no se pudo marcar el aviso:', err.message)
+  }
+}
+
+// ───────────────────────────────────────────────────────────────────────
+// CADUCIDAD Y ESTADÍSTICAS
+//
+// AeroDataBox cambió sus condiciones en septiembre de 2026: no se pueden
+// conservar sus datos en bruto más de 7 días. Nuestra tabla de predicciones
+// los guardaba para siempre.
+//
+// La solución resultó ser también lo que hacía falta para el contenido: de
+// cada vuelo cerrado se saca el RESULTADO —llegó 14 minutos tarde, acertamos
+// nosotros por 3— y se tira la hora original. El número es nuestro, no suyo,
+// y es justo lo que necesita una página que diga "el IB1082 sale puntual el
+// 71% de los días".
+//
+// Cumplir la norma y preparar el SEO eran la misma tarea.
+// ───────────────────────────────────────────────────────────────────────
+
+/** Un vuelo se considera puntual si llega con menos de esto de retraso. */
+const PUNTUAL_MIN = 15
+
+/** Días que se pueden conservar los datos en bruto del proveedor. */
+const DIAS_MAXIMO = 7
+
+let tablaEstadisticas = false
+
+async function asegurarEstadisticas(env) {
+  if (tablaEstadisticas) return
+  await env.DB.prepare(
+    `CREATE TABLE IF NOT EXISTS estadisticas (
+       vuelo            TEXT PRIMARY KEY,
+       muestras         INTEGER NOT NULL DEFAULT 0,
+       puntuales        INTEGER NOT NULL DEFAULT 0,
+       suma_retraso     INTEGER NOT NULL DEFAULT 0,
+       comparables      INTEGER NOT NULL DEFAULT 0,
+       error_aerolinea  INTEGER NOT NULL DEFAULT 0,
+       error_nuestro    INTEGER NOT NULL DEFAULT 0,
+       actualizado      TEXT
+     )`,
+  ).run()
+  tablaEstadisticas = true
+}
+
+/** Lo que aporta un vuelo cerrado a las estadísticas de su número. */
+export function resumenDe(fila) {
+  const real = fila?.llegada_real
+  const programada = fila?.llegada_programada
+  if (!real || !programada) return null
+
+  const retraso = diferenciaConSigno(programada, real)
+  if (retraso == null) return null
+
+  const prometida = fila.llegada_aerolinea ?? programada
+  const nuestra = fila.llegada_prediccion
+  const errorAerolinea = Math.abs(diferenciaConSigno(prometida, real) ?? 0)
+  const errorNuestro = nuestra == null ? null : Math.abs(diferenciaConSigno(nuestra, real) ?? 0)
+
+  return {
+    puntual: retraso < PUNTUAL_MIN ? 1 : 0,
+    // Un vuelo que llega antes de hora no resta retraso a la media.
+    retraso: Math.max(0, retraso),
+    comparable: errorNuestro == null ? 0 : 1,
+    errorAerolinea: errorNuestro == null ? 0 : errorAerolinea,
+    errorNuestro: errorNuestro ?? 0,
+  }
+}
+
+/**
+ * Convierte en estadística lo que ya se puede, y borra lo que ha caducado.
+ *
+ * Va en segundo plano, después de responder, así que no le cuesta un segundo
+ * a nadie. Y no gasta ni una unidad del proveedor: todo sale de lo que ya
+ * teníamos guardado.
+ */
+export async function consolidarYCaducar(env, hoy = new Date()) {
+  if (!hayBaseDeDatos(env)) return { consolidadas: 0, borradas: 0 }
+  try {
+    await asegurarEstadisticas(env)
+
+    // 1) Los vuelos ya cerrados pasan a ser números y se consumen.
+    const cerradas = await env.DB.prepare(
+      `SELECT vuelo, fecha, llegada_programada, llegada_aerolinea,
+              llegada_prediccion, llegada_real
+         FROM predicciones WHERE cerrado_en IS NOT NULL LIMIT 200`,
+    ).all()
+
+    const ordenes = []
+    for (const fila of cerradas?.results ?? []) {
+      const r = resumenDe(fila)
+      if (r) {
+        ordenes.push(
+          env.DB.prepare(
+            `INSERT INTO estadisticas
+               (vuelo, muestras, puntuales, suma_retraso, comparables,
+                error_aerolinea, error_nuestro, actualizado)
+             VALUES (?, 1, ?, ?, ?, ?, ?, ?)
+             ON CONFLICT (vuelo) DO UPDATE SET
+               muestras        = muestras + 1,
+               puntuales       = puntuales + excluded.puntuales,
+               suma_retraso    = suma_retraso + excluded.suma_retraso,
+               comparables     = comparables + excluded.comparables,
+               error_aerolinea = error_aerolinea + excluded.error_aerolinea,
+               error_nuestro   = error_nuestro + excluded.error_nuestro,
+               actualizado     = excluded.actualizado`,
+          ).bind(fila.vuelo, r.puntual, r.retraso, r.comparable,
+                 r.errorAerolinea, r.errorNuestro, hoy.toISOString()),
+        )
+      }
+      ordenes.push(
+        env.DB.prepare('DELETE FROM predicciones WHERE vuelo = ? AND fecha = ?')
+          .bind(fila.vuelo, fila.fecha),
+      )
+    }
+    if (ordenes.length) await env.DB.batch(ordenes)
+
+    // 2) Lo que nunca llegó a cerrarse y ya ha caducado, fuera igualmente.
+    //    La norma no distingue: son datos del proveedor y han pasado 7 días.
+    const limite = new Date(hoy.getTime() - DIAS_MAXIMO * 86400000)
+      .toISOString()
+      .slice(0, 10)
+    const borrado = await env.DB.prepare('DELETE FROM predicciones WHERE fecha < ?')
+      .bind(limite)
+      .run()
+
+    return {
+      consolidadas: (cerradas?.results ?? []).length,
+      borradas: borrado?.meta?.changes ?? 0,
+    }
+  } catch (err) {
+    console.warn('[isitlate] no se pudo consolidar:', err.message)
+    return { consolidadas: 0, borradas: 0 }
   }
 }

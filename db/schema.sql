@@ -1,8 +1,13 @@
 -- Base de datos de IsItLate (Cloudflare D1).
 --
--- Dos tablas, dos propósitos:
+-- Tres tablas, tres propósitos:
 --
---   predicciones → medir si acertamos más que la aerolínea
+--   predicciones → medir si acertamos más que la aerolínea. CADUCAN A LOS
+--                  7 DÍAS: las condiciones del proveedor no permiten
+--                  conservar sus datos en bruto más tiempo
+--   estadisticas → el resultado de esas mediciones, ya en forma de número
+--                  propio. Esto sí se conserva, y es de lo que saldrán las
+--                  páginas de puntualidad
 --   gasto        → llevar la cuenta de unidades del proveedor de verdad,
 --                  compartida entre todas las instancias del servidor
 --
@@ -45,9 +50,39 @@ CREATE TABLE IF NOT EXISTS predicciones (
   PRIMARY KEY (vuelo, fecha)
 );
 
--- Para encontrar rápido lo que falta por cerrar.
+-- Para encontrar rápido lo que falta por cerrar y lo que toca borrar.
 CREATE INDEX IF NOT EXISTS idx_predicciones_abiertas
   ON predicciones (cerrado_en, fecha);
+
+-- ───────────────────────────────────────────────────────────────────────
+-- ESTADÍSTICAS
+--
+-- Lo que queda cuando una predicción se cierra y se borra: números nuestros,
+-- no datos del proveedor.
+--
+-- Existe por dos motivos que resultaron ser el mismo:
+--
+--   1. AeroDataBox cambió sus condiciones en septiembre de 2026 y no permite
+--      conservar sus datos en bruto más de 7 días.
+--   2. Para las páginas que queremos posicionar en Google —"el IB1082 sale
+--      puntual el 71% de los días"— no hacen falta sus horas, hace falta
+--      este recuento.
+--
+-- O sea que cumplir la norma y preparar el contenido son la misma tarea.
+--
+-- La tabla la crea sola `src/lib/registro.js`; esto es documentación.
+-- ───────────────────────────────────────────────────────────────────────
+CREATE TABLE IF NOT EXISTS estadisticas (
+  vuelo            TEXT PRIMARY KEY,   -- "IB1082", sin espacios
+  muestras         INTEGER NOT NULL DEFAULT 0,  -- vuelos observados y cerrados
+  puntuales        INTEGER NOT NULL DEFAULT 0,  -- llegaron con menos de 15 min
+  suma_retraso     INTEGER NOT NULL DEFAULT 0,  -- minutos de retraso acumulados
+  -- Para poder decir algún día quién acierta más, si la aerolínea o nosotros.
+  comparables      INTEGER NOT NULL DEFAULT 0,  -- muestras con las dos previsiones
+  error_aerolinea  INTEGER NOT NULL DEFAULT 0,  -- minutos de desvío acumulados
+  error_nuestro    INTEGER NOT NULL DEFAULT 0,
+  actualizado      TEXT
+);
 
 -- ───────────────────────────────────────────────────────────────────────
 -- GASTO

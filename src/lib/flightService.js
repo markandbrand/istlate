@@ -18,6 +18,7 @@ import { fixtureForCode } from '../data/flightApi.js'
 import { necesitaHistorial } from './verdict.js'
 import {
   completarReales,
+  consolidarYCaducar,
   guardarPrediccion,
   hayBaseDeDatos,
   devolverGasto,
@@ -371,6 +372,25 @@ async function callProvider(path, env, reintentar = true, coste = UNIDADES.vuelo
  * @param {object} env  variables de entorno (process.env o el env de Cloudflare)
  * @param {string} ip   IP del cliente, para el rate limit
  */
+/**
+ * ¿Toca la limpieza de la base de datos?
+ *
+ * Una vez por hora y por instancia. No hay tareas programadas en Cloudflare
+ * Pages, así que se aprovecha que alguien busca un vuelo. Va después de
+ * responder, de modo que no le cuesta tiempo a nadie.
+ *
+ * LIMITACIÓN HONESTA: si no entra nadie en toda una semana, no se limpia
+ * nada. Tampoco se añade nada nuevo, así que no crece el problema, pero la
+ * primera búsqueda después de un parón es la que pone al día la caducidad.
+ */
+let ultimaLimpieza = 0
+function tocaLimpiar() {
+  const ahora = Date.now()
+  if (ahora - ultimaLimpieza < 3600_000) return false
+  ultimaLimpieza = ahora
+  return true
+}
+
 export async function handleFlightRequest(request, env, ip = 'anon', waitUntil = null) {
   const url = new URL(request.url)
   const code = (url.searchParams.get('code') || '').trim().toUpperCase()
@@ -454,6 +474,11 @@ export async function handleFlightRequest(request, env, ip = 'anon', waitUntil =
       const registrar = Promise.all([
         guardarPrediccion(env, result, fecha),
         completarReales(env, result, fecha),
+        // Y de paso, la limpieza: los vuelos ya cerrados pasan a ser
+        // estadística y se borran, y lo que ha pasado de 7 días se va. Las
+        // condiciones del proveedor no dejan guardar sus datos más tiempo.
+        // Como mucho una vez por hora, que no hace falta más.
+        tocaLimpiar() ? consolidarYCaducar(env) : null,
       ])
       if (waitUntil) waitUntil(registrar)
       else await registrar

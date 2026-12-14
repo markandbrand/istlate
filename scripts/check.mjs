@@ -14,7 +14,7 @@ import { planDeSalida, sePuedeVolar } from '../src/lib/salida.js'
 import { antelacionEn } from '../src/data/airports.js'
 import { FORMATTERS } from '../src/i18n/format.js'
 import { elQueSaleHoy, fechaPedida, handleFlightRequest } from '../src/lib/flightService.js'
-import { guardarPrediccion, completarReales, sumarGasto } from '../src/lib/registro.js'
+import { guardarPrediccion, completarReales, sumarGasto, resumenDe, consolidarYCaducar } from '../src/lib/registro.js'
 import { codigoDeLaRuta, idiomaDeLaRuta, rutaDeVuelo } from '../src/lib/rutas.js'
 import { darDeAlta, darDeBaja, emailValido, normalizarEmail } from '../src/lib/suscriptores.js'
 import { derechoACompensacion, aerolineaDe } from '../src/lib/compensacion.js'
@@ -888,6 +888,44 @@ comprobar('el progreso nombra la ciudad cuando hace falta',
 comprobar('y no la nombra cuando no cruza husos',
   !/hora de/.test(es.ui.progressLabel(28, '19:03', null)),
   es.ui.progressLabel(28, '19:03', null))
+
+// ---------------------------------------------------------------------------
+bloque('Los datos del proveedor caducan a los 7 días, el resultado se queda')
+
+const res1 = resumenDe({ llegada_programada: '19:00', llegada_aerolinea: '19:00', llegada_prediccion: '19:14', llegada_real: '19:14' })
+comprobar('se guarda cuánto se retrasó', res1.retraso === 14, String(res1.retraso))
+comprobar('menos de 15 min cuenta como puntual', res1.puntual === 1, String(res1.puntual))
+comprobar('y quién acertó: nosotros por 14 minutos',
+  res1.errorNuestro === 0 && res1.errorAerolinea === 14, JSON.stringify(res1))
+
+const res2 = resumenDe({ llegada_programada: '19:00', llegada_real: '19:50' })
+comprobar('50 minutos tarde no es puntual', res2.puntual === 0, String(res2.puntual))
+comprobar('sin predicción nuestra, no entra en la comparación', res2.comparable === 0, String(res2.comparable))
+
+const res3 = resumenDe({ llegada_programada: '19:00', llegada_real: '18:45' })
+comprobar('llegar antes de hora no resta retraso a la media', res3.retraso === 0, String(res3.retraso))
+
+comprobar('sin hora real no se resume nada', resumenDe({ llegada_programada: '19:00' }) === null, 'resume igual')
+comprobar('sin fila tampoco', resumenDe(null) === null, 'resume igual')
+
+// Con la base de mentira: que de verdad borre.
+const limpieza = baseFalsa()
+limpieza.DB.prepare = ((original) => (sql) => {
+  const stmt = original(sql)
+  const conResultados = { ...stmt, all: async () => ({ results: [] }) }
+  return Object.assign(stmt, { all: conResultados.all })
+})(limpieza.DB.prepare.bind(limpieza.DB))
+await consolidarYCaducar(limpieza, new Date('2026-12-14T10:00:00Z'))
+const borrado = limpieza.ejecutado.find((e) => /DELETE FROM predicciones WHERE fecha </.test(e.sql))
+comprobar('borra lo que ha pasado de 7 días', Boolean(borrado), 'no borra nada')
+comprobar('y el límite son exactamente 7 días atrás',
+  borrado?.params?.[0] === '2026-12-07', String(borrado?.params?.[0]))
+comprobar('crea la tabla de estadísticas sola',
+  limpieza.ejecutado.some((e) => /CREATE TABLE IF NOT EXISTS estadisticas/.test(e.sql)),
+  'no la crea')
+
+comprobar('sin base de datos no hace nada',
+  JSON.stringify(await consolidarYCaducar({})) === '{"consolidadas":0,"borradas":0}', 'hace algo')
 
 // ---------------------------------------------------------------------------
 console.log(`\n${fallos === 0 ? '✅' : '❌'} ${pruebas - fallos}/${pruebas} comprobaciones correctas`)
