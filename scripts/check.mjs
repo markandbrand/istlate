@@ -22,6 +22,7 @@ import { afiliado } from '../src/data/afiliados.js'
 import { GUIAS as GUIAS_ES } from '../src/content/guias.es.js'
 import { GUIAS as GUIAS_EN } from '../src/content/guias.en.js'
 import { reescribirMeta } from '../src/lib/vistaPrevia.js'
+import { guiaComoHtml, indiceComoHtml, datosEstructurados } from '../src/lib/guiaHtml.js'
 import { necesitaDatos, necesitaTraslado } from '../src/lib/datos.js'
 import { esDeLaUE } from '../src/data/paises.js'
 import { esperaEnTerminal } from '../src/data/airports.js'
@@ -986,6 +987,42 @@ comprobar('el sitemap saca las guías del propio contenido',
   /guias\.es\.js/.test(leer('vite.config.js')), 'las guías no entran solas en el sitemap')
 comprobar('y los buscadores SÍ pueden leerlas',
   !/Disallow: \/guias/.test(leer('public/robots.txt')), 'las guías están bloqueadas a Google')
+
+// ---------------------------------------------------------------------------
+bloque('El texto va en el HTML, no solo en el JavaScript')
+
+// Lo que estaba roto: servíamos <div id="root"></div> y nada más. Google
+// ejecuta JavaScript y acababa viéndolo, pero tarda y a veces falla, y Bing
+// y los rastreadores de las IA lo hacen peor. Una web que vive de que la
+// encuentren por su contenido no puede servir una página vacía.
+const htmlGuia = guiaComoHtml(GUIAS_ES[0], es, '/guias')
+const palabrasHtml = htmlGuia.replace(/<[^>]+>/g, ' ').split(/\s+/).filter(Boolean).length
+
+comprobar('la guía llega escrita en el HTML', palabrasHtml > 400, `${palabrasHtml} palabras`)
+comprobar('con su titular', /<h1[^>]*>/.test(htmlGuia), 'sin h1')
+comprobar('y sus apartados', (htmlGuia.match(/<h2/g) ?? []).length >= 5,
+  `${(htmlGuia.match(/<h2/g) ?? []).length} apartados`)
+comprobar('y la llamada al buscador', /href="\/"/.test(htmlGuia), 'sin enlace al buscador')
+
+const htmlDelIndice = indiceComoHtml(GUIAS_ES, es, '/guias')
+comprobar('el índice enlaza todas las guías',
+  GUIAS_ES.every((g) => htmlDelIndice.includes(`/guias/${g.slug}`)), 'falta alguna')
+
+// Que no se pueda colar HTML desde el texto de una guía.
+const sucia = { titulo: '<script>malo</script>', actualizado: '2026-01-01',
+  secciones: [{ h: '"><b>', body: ['texto'] }] }
+const htmlSucio = guiaComoHtml(sucia, es, '/guias')
+comprobar('el texto de una guía no puede inyectar HTML',
+  !/<script>malo/.test(htmlSucio) && !/"><b>/.test(htmlSucio), 'se cuela HTML')
+
+const ld = JSON.parse(datosEstructurados(GUIAS_ES[0], 'https://isitlate.app/guias/x', 'es').replace(/\\u003c/g, '<'))
+comprobar('se le dice a Google que es un artículo', ld[0]['@type'] === 'Article', JSON.stringify(ld[0]['@type']))
+comprobar('y con qué preguntas responde', ld[1]['@type'] === 'FAQPage' && ld[1].mainEntity.length >= 3,
+  `${ld[1].mainEntity?.length} preguntas`)
+
+comprobar('la función mete el contenido dentro de #root',
+  /<div id="root">\$\{cuerpo\}<\/div>/.test(leer('src/lib/servirGuia.js')),
+  'no inyecta el contenido')
 
 // ---------------------------------------------------------------------------
 console.log(`\n${fallos === 0 ? '✅' : '❌'} ${pruebas - fallos}/${pruebas} comprobaciones correctas`)

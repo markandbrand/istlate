@@ -9,12 +9,33 @@
  * código, así que esto es gratis y no puede fallar por falta de datos.
  */
 import { escaparTexto, reescribirMeta } from './vistaPrevia.js'
+import { guiaComoHtml, indiceComoHtml, datosEstructurados } from './guiaHtml.js'
 import { GUIAS as GUIAS_ES } from '../content/guias.es.js'
 import { GUIAS as GUIAS_EN } from '../content/guias.en.js'
+import copyEs from '../i18n/es.js'
+import copyEn from '../i18n/en.js'
 
 const PORTADAS = {
-  es: { base: '/guias', guias: GUIAS_ES },
-  en: { base: '/guides', guias: GUIAS_EN },
+  es: { base: '/guias', guias: GUIAS_ES, copy: copyEs, lang: 'es' },
+  en: { base: '/guides', guias: GUIAS_EN, copy: copyEn, lang: 'en' },
+}
+
+/**
+ * Mete el contenido dentro del HTML, donde React pintaría después.
+ *
+ * Es lo que hace que un robot que no ejecute JavaScript vea el artículo
+ * entero en vez de una página vacía. Quien llega con JavaScript ve lo mismo:
+ * React vuelve a pintarlo encima con las mismas clases.
+ */
+function conCuerpo(html, cuerpo, jsonLd) {
+  let salida = html.replace('<div id="root"></div>', `<div id="root">${cuerpo}</div>`)
+  if (jsonLd) {
+    salida = salida.replace(
+      '</head>',
+      `  <script type="application/ld+json">${jsonLd}</script>\n  </head>`,
+    )
+  }
+  return salida
 }
 
 const INDICE = {
@@ -40,18 +61,21 @@ export async function servirGuia({ request, env, params }, idioma = 'es') {
     })
 
   try {
-    const { base, guias } = PORTADAS[idioma] ?? PORTADAS.es
+    const { base, guias, copy, lang } = PORTADAS[idioma] ?? PORTADAS.es
     const sitio = String(env?.SITE_URL ?? '').replace(/\/$/, '')
     const slug = params?.slug ? String(params.slug).replace(/\/$/, '') : null
 
     if (!slug) {
       const i = INDICE[idioma] ?? INDICE.es
       return pagina(
-        reescribirMeta(html, {
-          titulo: escaparTexto(i.titulo),
-          descripcion: escaparTexto(i.descripcion),
-          canonical: sitio ? `${sitio}${base}` : null,
-        }),
+        conCuerpo(
+          reescribirMeta(html, {
+            titulo: escaparTexto(i.titulo),
+            descripcion: escaparTexto(i.descripcion),
+            canonical: sitio ? `${sitio}${base}` : null,
+          }),
+          indiceComoHtml(guias, copy, base),
+        ),
       )
     }
 
@@ -60,12 +84,17 @@ export async function servirGuia({ request, env, params }, idioma = 'es') {
     // enseña el índice, y no conviene darle a Google un título falso.
     if (!guia) return pagina(html)
 
+    const url = sitio ? `${sitio}${base}/${guia.slug}` : `${base}/${guia.slug}`
     return pagina(
-      reescribirMeta(html, {
-        titulo: escaparTexto(`${guia.titulo} | IsItLate?`),
-        descripcion: escaparTexto(guia.resumen),
-        canonical: sitio ? `${sitio}${base}/${guia.slug}` : null,
-      }),
+      conCuerpo(
+        reescribirMeta(html, {
+          titulo: escaparTexto(`${guia.titulo} | IsItLate?`),
+          descripcion: escaparTexto(guia.resumen),
+          canonical: sitio ? url : null,
+        }),
+        guiaComoHtml(guia, copy, base),
+        datosEstructurados(guia, url, lang),
+      ),
     )
   } catch (err) {
     console.warn('[isitlate] guía servida sin etiquetas propias:', err.message)
