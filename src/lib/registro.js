@@ -199,6 +199,17 @@ async function asegurarEstadisticas(env) {
        actualizado      TEXT
      )`,
   ).run()
+
+  // Si la tabla ya existía de antes, CREATE TABLE IF NOT EXISTS no le añade
+  // las columnas nuevas: hay que pedirlas una a una. SQLite protesta cuando
+  // la columna ya está, y eso es exactamente lo normal, así que se ignora.
+  for (const columna of ['origen TEXT', 'destino TEXT']) {
+    try {
+      await env.DB.prepare(`ALTER TABLE estadisticas ADD COLUMN ${columna}`).run()
+    } catch (err) {
+      if (!/duplicate column/i.test(err.message ?? '')) throw err
+    }
+  }
   tablaEstadisticas = true
 }
 

@@ -1079,5 +1079,33 @@ comprobar('las páginas de puntualidad tienen su propio sitemap',
   /sitemap-vuelos/.test(leer('vite.config.js')), 'no está en robots.txt')
 
 // ---------------------------------------------------------------------------
+bloque('La siembra no se puede disparar sola ni desde fuera')
+
+const sembrador = leer('functions/api/sembrar.js')
+comprobar('sin llave puesta en Cloudflare, no hace nada',
+  /if \(!esperada\)/.test(sembrador) && /503/.test(sembrador), 'se puede llamar sin llave')
+comprobar('y con llave equivocada tampoco',
+  /dada !== esperada/.test(sembrador) && /403/.test(sembrador), 'no comprueba la llave')
+comprobar('la llave NO está escrita en el código',
+  !/CLAVE_SIEMBRA\s*=\s*['\"`]/.test(sembrador), 'hay una llave escrita en el código')
+
+const siembra = leer('src/lib/siembra.js')
+comprobar('cada lote tiene un máximo', /max = 10/.test(siembra), 'no hay tope por llamada')
+comprobar('los vuelos ya medidos no se vuelven a pagar',
+  /yaSembrados/.test(siembra) && /!hechos\.has/.test(siembra), 'se pagarían dos veces')
+comprobar('se puede ver la lista sin gastar historiales',
+  /soloListar/.test(siembra), 'no se puede mirar antes de gastar')
+comprobar('si se acaba el presupuesto, para',
+  /presupuesto\|budget/.test(siembra), 'seguiría intentándolo')
+comprobar('llegar antes de hora no cuenta como retraso negativo',
+  /Math\.max\(0, retraso\)/.test(siembra), 'las medias saldrían falseadas')
+
+// Nada de esto puede engancharse al tráfico normal: la siembra se pide.
+for (const f of ['src/lib/flightService.js', 'src/lib/servirPuntualidad.js']) {
+  comprobar(`${f} no llama a la siembra por su cuenta`,
+    !/from '\.\/siembra\.js'|siembra\.js/.test(leer(f)), 'la siembra se dispararía sola')
+}
+
+// ---------------------------------------------------------------------------
 console.log(`\n${fallos === 0 ? '✅' : '❌'} ${pruebas - fallos}/${pruebas} comprobaciones correctas`)
 process.exit(fallos === 0 ? 0 : 1)

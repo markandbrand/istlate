@@ -209,7 +209,7 @@ const OPCIONES = new URLSearchParams({
  * confirmado y se asume el peor caso, que es lo prudente cuando el riesgo es
  * quedarse sin servicio a mitad de mes.
  */
-const UNIDADES = { vuelo: 2, rotacion: 2, historial: 6 }
+export const UNIDADES = { vuelo: 2, rotacion: 2, historial: 6 }
 
 /**
  * Tope de gasto por día.
@@ -339,6 +339,34 @@ class ProviderError extends Error {
     this.motivo = motivo
   }
 }
+
+/**
+ * Llama al proveedor devolviendo lo que conteste, tal cual.
+ *
+ * callProvider envuelve la respuesta pensando en listas de vuelos, y hay
+ * endpoints (como el panel de salidas de un aeropuerto) que contestan un
+ * objeto con varias listas dentro. Esta versión no toca nada, pero respeta
+ * igual el tope de gasto y el ritmo entre llamadas: son las dos reglas que
+ * no se pueden saltar por ningún camino.
+ */
+export async function pedirAlProveedorSinTocar(path, env, coste) {
+  await reservar(coste, env)
+  const host = env.AERODATABOX_HOST || 'aerodatabox.p.rapidapi.com'
+  const res = await fetch(`https://${host}${path}`, {
+    headers: {
+      'X-RapidAPI-Key': env.AERODATABOX_KEY,
+      'X-RapidAPI-Host': host,
+      Accept: 'application/json',
+    },
+  })
+  if (!res.ok) {
+    const motivo = await res.text().catch(() => '')
+    throw new ProviderError(res.status, path, motivo.slice(0, 300))
+  }
+  return res.json()
+}
+
+export const esperarEntreLlamadas = () => pausa(MIN_ENTRE_LLAMADAS_MS)
 
 async function callProvider(path, env, reintentar = true, coste = UNIDADES.vuelo) {
   // Solo en el primer intento: un reintento tras un 429 no consume de nuevo.

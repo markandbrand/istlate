@@ -1,0 +1,209 @@
+/**
+ * Siembra de estadísticas: darle un pasado a las páginas de puntualidad.
+ *
+ * El problema del huevo y la gallina: /puntualidad/XXXX solo existe cuando
+ * hemos medido ese vuelo varios días, y solo medimos los vuelos que alguien
+ * busca. Sin visitas no hay datos, y sin datos no hay páginas que traigan
+ * visitas.
+ *
+ * Esto lo rompe por una vez: se le pide al proveedor el historial de una
+ * lista de vuelos y se guarda el RESULTADO (llegó 14 minutos tarde), no sus
+ * horas. Eso respeta el límite de 7 días de sus condiciones y de paso nos
+ * deja páginas publicables desde el primer día.
+ *
+ * CUESTA DINERO: cada vuelo son 6 unidades de las 5.000 del mes. Por eso
+ * todo aquí es a petición, por lotes pequeños y con dos frenos: el tope
+ * diario de siempre y un máximo por llamada.
+ */
+import {
+  UNIDADES,
+  pedirAlProveedorSinTocar,
+  esperarEntreLlamadas,
+} from './flightService.js'
+
+const PUNTUAL_MIN = 15
+const DIAS = 7
+
+/** Aeropuertos de partida por defecto: el corredor Levante–Baleares. */
+export const AEROPUERTOS = ['VLC', 'IBZ', 'PMI', 'MAH']
+
+const iso = (d) => d.toISOString().slice(0, 10)
+const hace = (n) => iso(new Date(Date.now() - n * 86400000))
+
+/** Minutos entre dos instantes, o null si falta alguno. */
+function minutos(desde, hasta) {
+  if (!desde || !hasta) return null
+  const a = Date.parse(desde)
+  const b = Date.parse(hasta)
+  return Number.isFinite(a) && Number.isFinite(b) ? Math.round((b - a) / 60000) : null
+}
+
+const instante = (t) => t?.utc?.replace(' ', 'T') ?? null
+
+/**
+ * Qué vuelos salen hoy de un aeropuerto. Una llamada, muchos números.
+ *
+ * Es la forma barata de conseguir una lista REAL: inventarse números de
+ * vuelo sale carísimo, porque cada fallo son 6 unidades tiradas.
+ */
+export async function descubrir(env, iata, horas = 12) {
+  const ahora = new Date()
+  const hasta = new Date(ahora.getTime() + horas * 3600000)
+  const marca = (d) => d.toISOString().slice(0, 16)
+  const params = new URLSearchParams({
+    direction: 'Departure',
+    withLeg: 'true',
+    withCancelled: 'true',
+    withCodeshared: 'false',
+    withCargo: 'false',
+    withPrivate: 'false',
+    withLocation: 'false',
+  })
+  const datos = await pedirAlProveedorSinTocar(
+    `/flights/airports/iata/${iata}/${marca(ahora)}/${marca(hasta)}?${params}`,
+    env,
+    UNIDADES.historial,
+  )
+
+  const lista = datos?.departures ?? datos?.flights ?? (Array.isArray(datos) ? datos : [])
+  const vistos = new Map()
+  for (const v of lista) {
+    const numero = String(v?.number ?? '').replace(/\s+/g, '').toUpperCase()
+    if (!/^[A-Z0-9]{2,3}\d{1,4}$/.test(numero)) continue
+    if (vistos.has(numero)) continue
+    vistos.set(numero, {
+      vuelo: numero,
+      origen: iata,
+      destino: v?.movement?.airport?.iata ?? null,
+      aerolinea: v?.airline?.name ?? null,
+    })
+  }
+  return [...vistos.values()]
+}
+
+/** El historial de un vuelo, convertido en lo que guardamos de él. */
+export async function medirHistorial(env, numero) {
+  const datos = await pedirAlProveedorSinTocar(
+    `/flights/number/${numero}/${hace(DIAS)}/${hace(1)}?withAircraftImage=false&withLocation=false`,
+    env,
+    UNIDADES.historial,
+  )
+  const vuelos = Array.isArray(datos) ? datos : (datos?.flights ?? [])
+
+  let muestras = 0
+  let puntuales = 0
+  let sumaRetraso = 0
+  let origen = null
+  let destino = null
+
+  for (const v of vuelos) {
+    const llegada = v?.arrival
+    const programada = instante(llegada?.scheduledTime)
+    const real = instante(llegada?.actualTime) ?? instante(llegada?.runwayTime)
+    const retraso = minutos(programada, real)
+    if (retraso == null) continue
+
+    muestras += 1
+    // Llegar antes de hora no es retraso negativo: es cero. Si no, un vuelo
+    // que un día llega media hora antes "compensa" otro que llegó tarde y la
+    // media deja de significar nada.
+    sumaRetraso += Math.max(0, retraso)
+    if (retraso < PUNTUAL_MIN) puntuales += 1
+    origen ??= v?.departure?.airport?.iata ?? null
+    destino ??= llegada?.airport?.iata ?? null
+  }
+
+  return muestras ? { vuelo: numero, origen, destino, muestras, puntuales, sumaRetraso } : null
+}
+
+/** Guarda lo medido. Suma a lo que ya hubiera, no lo pisa. */
+export async function guardar(env, m) {
+  await env.DB.prepare(
+    `INSERT INTO estadisticas
+       (vuelo, origen, destino, muestras, puntuales, suma_retraso,
+        comparables, error_aerolinea, error_nuestro, actualizado)
+     VALUES (?, ?, ?, ?, ?, ?, 0, 0, 0, ?)
+     ON CONFLICT (vuelo) DO UPDATE SET
+       origen       = COALESCE(excluded.origen, origen),
+       destino      = COALESCE(excluded.destino, destino),
+       muestras     = muestras + excluded.muestras,
+       puntuales    = puntuales + excluded.puntuales,
+       suma_retraso = suma_retraso + excluded.suma_retraso,
+       actualizado  = excluded.actualizado`,
+  )
+    .bind(m.vuelo, m.origen, m.destino, m.muestras, m.puntuales, m.sumaRetraso, new Date().toISOString())
+    .run()
+}
+
+/** Los que ya tienen datos: no se vuelven a pagar. */
+async function yaSembrados(env) {
+  try {
+    const r = await env.DB.prepare('SELECT vuelo FROM estadisticas WHERE muestras > 0').all()
+    return new Set((r?.results ?? []).map((f) => f.vuelo))
+  } catch {
+    return new Set()
+  }
+}
+
+/**
+ * Un lote de siembra.
+ *
+ * `soloListar` descubre los vuelos y NO paga ni un historial: sirve para ver
+ * la lista antes de decidir gastar.
+ */
+export async function sembrar(env, { aeropuertos = AEROPUERTOS, max = 10, soloListar = false } = {}) {
+  const descubiertos = []
+  const errores = []
+
+  for (const iata of aeropuertos) {
+    try {
+      descubiertos.push(...(await descubrir(env, iata)))
+    } catch (err) {
+      errores.push(`${iata}: ${err.message}`)
+    }
+    await esperarEntreLlamadas()
+  }
+
+  const hechos = await yaSembrados(env)
+  const pendientes = descubiertos.filter((v) => !hechos.has(v.vuelo))
+
+  if (soloListar) {
+    return {
+      modo: 'solo listar',
+      gastado: `${aeropuertos.length * UNIDADES.historial} unidades (descubrimiento)`,
+      encontrados: descubiertos.length,
+      yaMedidos: descubiertos.length - pendientes.length,
+      pendientes: pendientes.map((v) => `${v.vuelo} ${v.origen}→${v.destino ?? '?'}`),
+      errores,
+    }
+  }
+
+  const sembrados = []
+  for (const v of pendientes.slice(0, max)) {
+    try {
+      const medido = await medirHistorial(env, v.vuelo)
+      if (medido) {
+        medido.origen ??= v.origen
+        medido.destino ??= v.destino
+        await guardar(env, medido)
+        sembrados.push(`${medido.vuelo}: ${medido.muestras} vuelos, ${medido.puntuales} puntuales`)
+      } else {
+        sembrados.push(`${v.vuelo}: sin historial aprovechable`)
+      }
+    } catch (err) {
+      errores.push(`${v.vuelo}: ${err.message}`)
+      // Un fallo de presupuesto para la siembra entera: seguir sería tirar.
+      if (/presupuesto|budget/i.test(err.message)) break
+    }
+    await esperarEntreLlamadas()
+  }
+
+  return {
+    modo: 'siembra',
+    encontrados: descubiertos.length,
+    sembradosAhora: sembrados.length,
+    quedanPendientes: Math.max(0, pendientes.length - sembrados.length),
+    detalle: sembrados,
+    errores,
+  }
+}
