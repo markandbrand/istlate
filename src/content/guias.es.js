@@ -201,4 +201,218 @@ export const GUIAS = [
       },
     ],
   },
+
+  {
+    slug: 'hora-llegar-aeropuerto',
+    titulo: 'A qué hora tienes que llegar al aeropuerto',
+    breve: 'Hora de llegar al aeropuerto',
+    resumen:
+      'Cuánta antelación hace falta de verdad según el aeropuerto y si facturas, y a qué hora cierran de verdad el mostrador y la puerta.',
+    actualizado: '2026-12-14',
+    secciones: [
+      {
+        h: 'Las dos horas que de verdad importan',
+        body: [
+          'Casi todo el mundo mira la hora de salida del vuelo, y esa es la que menos manda. Las que te dejan en tierra son otras dos:',
+        ],
+        list: [
+          'El cierre del mostrador de facturación: normalmente entre 45 y 60 minutos antes de la salida en vuelos internacionales, y entre 30 y 45 en nacionales.',
+          'El cierre de la puerta de embarque: entre 15 y 30 minutos antes. Cuando esa puerta se cierra, se cierra, aunque te vean corriendo.',
+        ],
+      },
+      {
+        h: 'Lo que tarda cada aeropuerto',
+        body: [
+          'No todos piden la misma antelación: no es lo mismo Barajas, con su terminal satélite y su tren interno, que Valencia, donde del aparcamiento a la puerta se va andando.',
+          'Estas son las referencias con las que calcula IsItLate?, en minutos antes de la salida y contando solo el control de seguridad:',
+        ],
+        list: [
+          'Madrid: 85 minutos. Barcelona: 75.',
+          'Málaga y Palma: 60.',
+          'Alicante: 55. Valencia, Sevilla y Bilbao: 50.',
+          'Londres Heathrow y París Charles de Gaulle: 90.',
+          'Cualquier otro: 60 como norma general.',
+        ],
+      },
+      {
+        h: 'Y si facturas maleta, suma',
+        body: [
+          'Entre 25 y 40 minutos más, según el aeropuerto: 35 en Madrid y Barcelona, 25 en los pequeños. Es el tiempo de la cola del mostrador, que es la que peor se predice porque depende de qué vuelos salgan a la vez que el tuyo.',
+          'Si puedes facturar en línea la noche antes y dejar la maleta en el mostrador rápido, te ahorras casi toda esa cola.',
+        ],
+      },
+      {
+        h: 'Honestidad sobre estos números',
+        body: [
+          'Son estimaciones, no mediciones. Salen de la experiencia habitual en cada aeropuerto, y por eso van del lado prudente: preferimos que llegues con quince minutos de sobra a que te quedes en tierra por apurar.',
+          'Lo que sí es exacto es la hora de tu vuelo. Si la aerolínea la mueve, el cálculo se mueve con ella, y eso es justo lo que hace la web cuando le pones tu número de vuelo.',
+        ],
+      },
+      {
+        h: 'Días en los que hay que sumar más',
+        body: [
+          'Hay fechas en las que el control de seguridad se dispara y conviene añadir media hora larga a cualquier cálculo:',
+        ],
+        list: [
+          'Los viernes por la tarde y los domingos por la tarde.',
+          'Vísperas de puentes, Navidad y Semana Santa.',
+          'Los primeros días de las vacaciones de verano, sobre todo en Palma, Alicante y Málaga.',
+          'Si hay huelga anunciada, aunque no sea de tu aerolínea.',
+        ],
+      },
+      {
+        h: 'Lo que pasa si llegas tarde por tu culpa',
+        body: [
+          'Nada de lo que cuentan nuestras otras guías te cubre: la compensación europea es para cuando la aerolínea falla, no para cuando fallas tú. Perder el vuelo por llegar tarde normalmente significa comprar otro billete.',
+          'Algunas aerolíneas tienen tarifa de "cambio por no presentarse" si avisas antes de la salida, y suele salir más barato que un billete nuevo. Merece la pena llamar antes de comprar nada.',
+        ],
+      },
+    ],
+  },
+
+  {
+    slug: 'huelga-aerolinea',
+    titulo: 'Huelga y tu vuelo: cuándo te pagan y cuándo no',
+    breve: 'Huelgas',
+    resumen:
+      'No todas las huelgas valen lo mismo. La de la tripulación de tu aerolínea suele dar derecho a compensación; la de controladores, no.',
+    actualizado: '2026-12-14',
+    secciones: [
+      {
+        h: 'La diferencia que lo decide todo',
+        body: [
+          'Cuando una huelga te tumba el vuelo, lo primero que hay que mirar no es cuánto te retrasas: es **quién** está de huelga.',
+          'El reglamento europeo exime a la aerolínea de pagar compensación cuando la culpa es de una "circunstancia extraordinaria", algo fuera de su control. Y ahí es donde las huelgas se parten en dos.',
+        ],
+      },
+      {
+        h: 'Huelga de la propia aerolínea: normalmente SÍ se paga',
+        body: [
+          'Si quienes paran son los pilotos, la tripulación de cabina o el personal de tierra de tu propia compañía, el Tribunal de Justicia de la Unión Europea ha dicho que eso **no** es una circunstancia extraordinaria: forma parte del riesgo normal de gestionar una aerolínea, y negociar con su plantilla es asunto suyo.',
+          'O sea que una huelga de tripulación de tu compañía, con tres horas o más de retraso en la llegada o con cancelación, suele dar derecho a los 250, 400 o 600 euros de siempre.',
+          'Las aerolíneas suelen denegar estas reclamaciones de entrada alegando fuerza mayor. Merece la pena insistir.',
+        ],
+      },
+      {
+        h: 'Huelga de controladores o del aeropuerto: normalmente NO',
+        body: [
+          'Si quienes paran son los controladores aéreos, el personal de tierra del aeropuerto o los de seguridad, eso sí se considera ajeno a la aerolínea. No hay compensación.',
+          'Lo mismo con una huelga general del país, o con una huelga de otra empresa de la que dependa el vuelo.',
+        ],
+      },
+      {
+        h: 'Pero la asistencia te la deben SIEMPRE',
+        body: [
+          'Esto es lo que más gente se deja por el camino. Aunque no haya un euro de compensación, si la huelga te deja tirado la aerolínea tiene que:',
+        ],
+        list: [
+          'Darte a elegir entre que te devuelvan el billete o que te lleven en otro vuelo lo antes posible.',
+          'Darte de comer y beber mientras esperas.',
+          'Pagarte hotel y traslado si hay que hacer noche.',
+        ],
+      },
+      {
+        h: 'Avisadas con antelación: tu mejor momento',
+        body: [
+          'Las huelgas de aviación se convocan con días o semanas de antelación. Eso juega a tu favor si te enteras a tiempo:',
+          'Si la aerolínea te cambia el vuelo con más de 14 días de antelación, no hay compensación, pero sí puedes pedir que te recoloquen en el horario que mejor te venga en vez de aceptar el que te pongan. Y si el cambio no te sirve, puedes pedir el reembolso completo y buscarte la vida.',
+        ],
+      },
+      {
+        h: 'Qué guardar si te pilla',
+        body: [
+          'El correo donde la aerolínea te comunica la cancelación o el cambio, porque ahí suele decir el motivo. Si dice "huelga de nuestro personal", te acabas de ahorrar la mitad de la discusión.',
+          'Y los tiques de lo que gastes en comida o en hotel si tienes que pagarlo tú: se reclama aparte y se cobra aunque no haya compensación.',
+        ],
+      },
+    ],
+  },
+
+  {
+    slug: 'overbooking',
+    titulo: 'Overbooking: te han dejado en tierra con billete',
+    breve: 'Overbooking',
+    resumen:
+      'Qué te corresponde cuando te deniegan el embarque por exceso de reservas, y por qué este caso se paga casi siempre.',
+    actualizado: '2026-12-14',
+    secciones: [
+      {
+        h: 'Por qué pasa',
+        body: [
+          'Las aerolíneas venden más plazas de las que tiene el avión, contando con que siempre falta gente. Cuando no falla nadie, sobran pasajeros, y a alguien le toca quedarse. A eso se le llama denegación de embarque.',
+        ],
+      },
+      {
+        h: 'Este es el caso que mejor se paga',
+        body: [
+          'Y por un motivo muy concreto: el overbooking **nunca** es una circunstancia extraordinaria. Es una decisión comercial de la aerolínea, así que no puede escudarse en el temporal ni en nada parecido.',
+          'Las cantidades son las mismas de siempre según la distancia: 250, 400 o 600 euros.',
+        ],
+      },
+      {
+        h: 'Primero piden voluntarios',
+        body: [
+          'La aerolínea tiene obligación de buscar gente que ceda su plaza a cambio de algo antes de dejar a nadie en tierra por la fuerza.',
+          'Si te ofrecen un vale y tú no tienes prisa, puede compensarte. Pero ojo: **al aceptar voluntariamente renuncias a la compensación legal**. Compara lo que te ofrecen con los 250, 400 o 600 euros que te corresponderían si te dejan en tierra en contra de tu voluntad, y no aceptes un vale de 150 € si te tocaban 600 en dinero.',
+        ],
+      },
+      {
+        h: 'Si te dejan en tierra sin ser voluntario',
+        body: ['Te corresponde todo esto a la vez:'],
+        list: [
+          'La compensación de 250, 400 o 600 euros, en dinero.',
+          'Que te devuelvan el billete o que te lleven en otro vuelo, a tu elección.',
+          'Comida, bebida y, si hace falta, hotel y traslado.',
+        ],
+      },
+      {
+        h: 'La rebaja a la mitad, y cómo evitarla',
+        body: [
+          'Si la aerolínea te recoloca en un vuelo que llega poco después del original, puede pagar la mitad. Los márgenes son:',
+        ],
+        list: [
+          'Hasta 1.500 km: si llegas con menos de 2 horas de diferencia.',
+          'Más de 1.500 km dentro de la UE, y entre 1.500 y 3.500 fuera: menos de 3 horas.',
+          'Más de 3.500 km fuera de la UE: menos de 4 horas.',
+        ],
+      },
+      {
+        h: 'Quién se queda en tierra',
+        body: [
+          'No es al azar, aunque lo parezca. Las aerolíneas suelen tener un orden interno, y conocerlo ayuda a no ser el elegido:',
+        ],
+        list: [
+          'Los últimos en facturar, casi siempre. Facturar en línea en cuanto se abre es la mejor defensa.',
+          'Los de tarifa más barata y sin asiento asignado.',
+          'Los que no tienen tarjeta de fidelización de la compañía.',
+          'Los que viajan solos antes que las familias con niños pequeños o personas con movilidad reducida, que por ley van los últimos en la lista.',
+        ],
+      },
+      {
+        h: 'Ojo: no todo lo que parece overbooking lo es',
+        body: [
+          'Hay denegaciones de embarque que NO dan derecho a nada, porque la culpa no es de la aerolínea. Si te dejan en tierra por alguno de estos motivos, no hay compensación:',
+        ],
+        list: [
+          'Documentación incorrecta o caducada, o falta de visado para el destino.',
+          'Llegar al mostrador o a la puerta fuera de hora.',
+          'Motivos de seguridad o de salud, o un comportamiento que el comandante considere un riesgo.',
+        ],
+      },
+      {
+        h: 'Un caso que mucha gente deja pasar',
+        body: [
+          'Si te bajan de clase —habías pagado business y te sientan en turista—, no es overbooking, pero también se reclama: tienes derecho a que te devuelvan entre el 30% y el 75% del precio de ese trayecto, según la distancia.',
+          'Y al revés no funciona: si te suben de clase, no te pueden cobrar nada por ello.',
+        ],
+      },
+      {
+        h: 'Qué hacer en el mostrador',
+        body: [
+          'Pide por escrito el documento de denegación de embarque: están obligados a dártelo y es la prueba que lo resuelve todo después.',
+          'Y no te vayas sin que te confirmen el vuelo alternativo o el reembolso. Aceptar "ya le llamaremos" es la forma más rápida de complicarlo.',
+        ],
+      },
+    ],
+  },
 ]

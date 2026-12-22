@@ -176,4 +176,216 @@ export const GUIAS = [
       },
     ],
   },
+
+  {
+    slug: 'airport-arrival-time',
+    titulo: 'What time you actually need to be at the airport',
+    breve: 'Airport arrival time',
+    resumen:
+      'How much time you really need, airport by airport, and the two deadlines that matter more than your departure time.',
+    actualizado: '2026-12-14',
+    secciones: [
+      {
+        h: 'The two deadlines that actually matter',
+        body: [
+          'Almost everyone watches the departure time, and that is the least important one. The two that leave you behind are these:',
+        ],
+        list: [
+          'Check-in desk closing: usually 45 to 60 minutes before departure on international flights, 30 to 45 on domestic ones.',
+          'Gate closing: 15 to 30 minutes before. Once that gate shuts, it stays shut, however fast you run.',
+        ],
+      },
+      {
+        h: 'How long each airport takes',
+        body: [
+          'Not every airport needs the same head start. Madrid, with its satellite terminal and internal train, is nothing like Valencia, where you walk from the car park to the gate.',
+          'These are the figures IsItLate? calculates with, in minutes before departure, counting security only:',
+        ],
+        list: [
+          'Madrid: 85 minutes. Barcelona: 75.',
+          'Malaga and Palma: 60.',
+          'Alicante: 55. Valencia, Seville and Bilbao: 50.',
+          'London Heathrow and Paris Charles de Gaulle: 90.',
+          'Anywhere else: 60 as a general rule.',
+        ],
+      },
+      {
+        h: 'Checking a bag? Add more',
+        body: [
+          'Between 25 and 40 minutes on top, depending on the airport: 35 in Madrid and Barcelona, 25 at the small ones. That is the desk queue, which is the hardest part to predict because it depends on which other flights leave at the same time as yours.',
+          'Checking in online the night before and using the bag drop saves you most of that queue.',
+        ],
+      },
+      {
+        h: 'Being honest about these numbers',
+        body: [
+          'They are estimates, not measurements. They come from what each airport usually takes, and they err on the cautious side: we would rather you waited fifteen minutes than missed a flight by cutting it fine.',
+          'What is exact is your flight time. If the airline moves it, the calculation moves with it, which is what the site does when you give it your flight number.',
+        ],
+      },
+      {
+        h: 'Days when you should add more',
+        body: ['Some dates send security queues through the roof. Add a good half hour:'],
+        list: [
+          'Friday afternoons and Sunday afternoons.',
+          'The day before a long weekend, Christmas and Easter.',
+          'The first days of the summer holidays, especially in Palma, Alicante and Malaga.',
+          'Any announced strike, even one that is not your airline\u2019s.',
+        ],
+      },
+      {
+        h: 'What happens if you are late and it is your fault',
+        body: [
+          'None of our other guides covers you: EU compensation is for when the airline fails, not when you do. Missing a flight because you arrived late usually means buying another ticket.',
+          'Some airlines have a "no-show change" fare if you call before departure, and it is normally cheaper than a new ticket. Worth a phone call before you buy anything.',
+        ],
+      },
+    ],
+  },
+
+  {
+    slug: 'airline-strike',
+    titulo: 'Strikes and your flight: when you get paid and when you do not',
+    breve: 'Strikes',
+    resumen:
+      'Not all strikes are equal. Your airline\u2019s own crew walking out usually means compensation; air traffic control does not.',
+    actualizado: '2026-12-14',
+    secciones: [
+      {
+        h: 'The distinction that decides everything',
+        body: [
+          'When a strike kills your flight, the first thing to check is not how late you are: it is **who** is on strike.',
+          'EU rules excuse the airline from paying compensation when the cause is an "extraordinary circumstance", something outside its control. That is where strikes split in two.',
+        ],
+      },
+      {
+        h: 'Your own airline on strike: usually YES, you get paid',
+        body: [
+          'If the people walking out are the pilots, cabin crew or ground staff of your own airline, the Court of Justice of the European Union has held that this is **not** an extraordinary circumstance: it is part of the normal risk of running an airline, and negotiating with your own staff is your own business.',
+          'So a cabin crew strike at your airline, with three hours or more of arrival delay or a cancellation, usually means the usual €250, €400 or €600.',
+          'Airlines tend to reject these claims out of hand citing force majeure. It is worth pushing back.',
+        ],
+      },
+      {
+        h: 'Air traffic control or airport staff: usually NO',
+        body: [
+          'If the people walking out are air traffic controllers, airport ground handlers or security staff, that counts as outside the airline\u2019s control. No compensation.',
+          'Same for a national general strike, or a strike at another company the flight depends on.',
+        ],
+      },
+      {
+        h: 'But they always owe you care',
+        body: [
+          'This is what most people leave on the table. Even with no compensation at all, if the strike strands you the airline must:',
+        ],
+        list: [
+          'Let you choose between a refund and re-routing as soon as possible.',
+          'Feed you while you wait.',
+          'Pay for a hotel and transport if you have to stay overnight.',
+        ],
+      },
+      {
+        h: 'Announced in advance: your best moment',
+        body: [
+          'Aviation strikes are called days or weeks ahead. That works in your favour if you catch it in time.',
+          'If the airline moves your flight more than 14 days ahead there is no compensation, but you can ask to be re-routed at a time that suits you rather than accepting whatever they assign. And if nothing suits, you can take the full refund and make your own arrangements.',
+        ],
+      },
+      {
+        h: 'What to keep if it catches you',
+        body: [
+          'The email where the airline tells you about the cancellation or change, because it usually states the reason. If it says "a strike by our staff", you have just won half the argument.',
+          'And receipts for anything you spend on food or a hotel: that is claimed separately and paid even when there is no compensation.',
+        ],
+      },
+    ],
+  },
+
+  {
+    slug: 'denied-boarding',
+    titulo: 'Overbooking: bumped off a flight you paid for',
+    breve: 'Overbooking',
+    resumen:
+      'What you are owed when you are denied boarding because the flight was oversold, and why this case almost always pays out.',
+    actualizado: '2026-12-14',
+    secciones: [
+      {
+        h: 'Why it happens',
+        body: [
+          'Airlines sell more seats than the aircraft has, counting on some people not turning up. When everybody turns up, there are passengers to spare and somebody has to stay behind. That is denied boarding.',
+        ],
+      },
+      {
+        h: 'This is the case that pays best',
+        body: [
+          'For one specific reason: overbooking is **never** an extraordinary circumstance. It is a commercial decision by the airline, so it cannot hide behind a storm or anything else.',
+          'The amounts are the usual ones by distance: €250, €400 or €600.',
+        ],
+      },
+      {
+        h: 'They have to ask for volunteers first',
+        body: [
+          'The airline must look for someone willing to give up their seat in exchange for something before bumping anyone against their will.',
+          'If they offer a voucher and you are in no hurry, it can be worth it. But be careful: **volunteering waives your legal compensation**. Compare what they offer with the €250, €400 or €600 you would get if bumped involuntarily, and do not take a €150 voucher when €600 in cash was on the table.',
+        ],
+      },
+      {
+        h: 'If you are bumped and did not volunteer',
+        body: ['You are owed all of this at once:'],
+        list: [
+          'Compensation of €250, €400 or €600, in cash.',
+          'A refund or re-routing, your choice.',
+          'Food, drink and, if needed, a hotel and transport.',
+        ],
+      },
+      {
+        h: 'The half-price rule, and how to avoid it',
+        body: [
+          'If the airline re-routes you onto a flight arriving soon after the original, it can pay half. The limits are:',
+        ],
+        list: [
+          'Up to 1,500 km: arriving less than 2 hours later.',
+          'Over 1,500 km within the EU, and 1,500–3,500 km outside: less than 3 hours.',
+          'Over 3,500 km outside the EU: less than 4 hours.',
+        ],
+      },
+      {
+        h: 'Who gets left behind',
+        body: [
+          'It is not random, even if it looks like it. Airlines usually work to an internal order, and knowing it helps you not be the one:',
+        ],
+        list: [
+          'The last to check in, almost always. Checking in online the moment it opens is your best defence.',
+          'The cheapest fares with no assigned seat.',
+          'Passengers with no frequent flyer status with that airline.',
+          'Solo travellers before families with small children or passengers with reduced mobility, who by law go last on the list.',
+        ],
+      },
+      {
+        h: 'Careful: not everything that looks like overbooking is',
+        body: [
+          'Some denied boardings carry no rights at all, because the fault is not the airline\u2019s. If you are refused for any of these, there is no compensation:',
+        ],
+        list: [
+          'Wrong or expired documents, or no visa for your destination.',
+          'Arriving at the desk or the gate after the deadline.',
+          'Safety or health grounds, or behaviour the captain considers a risk.',
+        ],
+      },
+      {
+        h: 'A case many people let slide',
+        body: [
+          'If they downgrade you \u2014 you paid for business and get seated in economy \u2014 that is not overbooking, but it is still claimable: you are entitled to between 30% and 75% of the price of that leg back, depending on distance.',
+          'It does not work the other way round: if they upgrade you, they cannot charge you for it.',
+        ],
+      },
+      {
+        h: 'What to do at the desk',
+        body: [
+          'Ask for the written denied boarding notice: they are obliged to give it to you and it is the document that settles everything afterwards.',
+          'And do not leave without a confirmed alternative flight or refund. Accepting "we will call you" is the fastest way to make it complicated.',
+        ],
+      },
+    ],
+  },
 ]
