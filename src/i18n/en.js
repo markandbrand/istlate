@@ -217,6 +217,33 @@ export default {
       ctaBoton: 'Check my flight',
     },
 
+    /** Punctuality pages. The copy ALWAYS states the sample size. */
+    puntualidad: {
+      titulo: (v, ruta) => (ruta ? `On-time performance for flight ${v} (${ruta})` : `On-time performance for flight ${v}`),
+      resumen: (r) =>
+        `Flight ${r.vuelo} lands on time ${r.porcentajePuntual}% of days, with an average delay of ${r.retrasoMedio} minutes. Measured over ${r.muestras} flights.`,
+      sale: 'Lands on time',
+      delLosDias: 'of days',
+      retrasoMedio: 'Average delay',
+      minutos: (n) => `${n} min`,
+      muestra: (n) => `Measured over ${n} observed flights`,
+      queEsPuntual:
+        'We count on time as landing less than 15 minutes late, which is the industry standard.',
+      comparacionTitulo: 'Who gets it right more often, the airline or us?',
+      comparacion: (c) =>
+        `Across ${c.muestras} flights, the time the airline announced was off by an average of ${c.aerolinea} minutes. Our prediction was off by ${c.nuestro}.`,
+      honestidad:
+        'These numbers come from flights we have measured ourselves, not from a bought database. The more days pass, the more reliable they get.',
+      actualizado: 'Last measured:',
+      ctaTitulo: 'And how is it doing today?',
+      ctaTexto: 'The figures above are the usual behaviour. To see what is happening with this flight today, check it live.',
+      ctaBoton: (v) => `See ${v} now`,
+      indiceTitulo: 'On-time performance by flight',
+      indiceTexto:
+        'Flights we have been measuring for a while. Each one shows how often it lands on time, the average delay, and how many flights that is based on.',
+      indiceVacio: 'We have not measured enough flights to publish anything yet. It takes several days of data per flight for the number to mean something.',
+    },
+
   ui: {
     progressLabel: (pct, arrival, ciudad) =>
       `${pct}% of the way through · lands around ${arrival}${ciudad ? `, ${ciudad} time` : ''}`,

@@ -240,6 +240,36 @@ export default {
       ctaBoton: 'Mirar mi vuelo',
     },
 
+    /**
+     * Páginas de puntualidad. Los textos dicen SIEMPRE sobre cuántos vuelos
+     * se ha medido: un porcentaje sin muestra es un número sin sentido.
+     */
+    puntualidad: {
+      titulo: (v, ruta) => (ruta ? `Puntualidad del vuelo ${v} (${ruta})` : `Puntualidad del vuelo ${v}`),
+      resumen: (r) =>
+        `El ${r.vuelo} sale puntual el ${r.porcentajePuntual}% de los días, con ${r.retrasoMedio} minutos de retraso medio. Medido sobre ${r.muestras} vuelos.`,
+      sale: 'Llega puntual',
+      delLosDias: 'de los días',
+      retrasoMedio: 'Retraso medio',
+      minutos: (n) => `${n} min`,
+      muestra: (n) => `Medido sobre ${n} vuelos observados`,
+      queEsPuntual:
+        'Contamos como puntual llegar con menos de 15 minutos de retraso, que es el criterio que usa el sector.',
+      comparacionTitulo: '¿Quién acierta más, la aerolínea o nosotros?',
+      comparacion: (c) =>
+        `En ${c.muestras} vuelos, la hora que anunciaba la aerolínea se desvió de media ${c.aerolinea} minutos de la real. Nuestra predicción se desvió ${c.nuestro}.`,
+      honestidad:
+        'Estos números salen de los vuelos que hemos ido midiendo nosotros, no de una base de datos comprada. Cuantos más días pasan, más fiables son.',
+      actualizado: 'Última medición:',
+      ctaTitulo: '¿Y hoy cómo va?',
+      ctaTexto: 'Lo de arriba es el comportamiento habitual. Para saber qué pasa hoy con este vuelo, míralo en directo.',
+      ctaBoton: (v) => `Ver el ${v} ahora`,
+      indiceTitulo: 'Puntualidad por vuelo',
+      indiceTexto:
+        'Vuelos que llevamos tiempo midiendo. Cada ficha dice con qué frecuencia llega puntual y cuánto se retrasa de media, y sobre cuántos vuelos está medido.',
+      indiceVacio: 'Todavía no hemos medido suficientes vuelos como para publicar nada. Hacen falta varios días de datos por vuelo para que el número signifique algo.',
+    },
+
   ui: {
     progressLabel: (pct, llegada, ciudad) =>
       `${pct}% del tiempo de vuelo · aterriza sobre las ${llegada}${ciudad ? `, hora de ${ciudad}` : ''}`,

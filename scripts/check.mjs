@@ -23,6 +23,8 @@ import { GUIAS as GUIAS_ES } from '../src/content/guias.es.js'
 import { GUIAS as GUIAS_EN } from '../src/content/guias.en.js'
 import { reescribirMeta } from '../src/lib/vistaPrevia.js'
 import { guiaComoHtml, indiceComoHtml, datosEstructurados } from '../src/lib/guiaHtml.js'
+import { resumenPublicable, codigoLimpio, MIN_MUESTRAS } from '../src/lib/puntualidad.js'
+import { puntualidadComoHtml, datosPuntualidad } from '../src/lib/puntualidadHtml.js'
 import { necesitaDatos, necesitaTraslado } from '../src/lib/datos.js'
 import { esDeLaUE } from '../src/data/paises.js'
 import { esperaEnTerminal } from '../src/data/airports.js'
@@ -1023,6 +1025,58 @@ comprobar('y con qué preguntas responde', ld[1]['@type'] === 'FAQPage' && ld[1]
 comprobar('la función mete el contenido dentro de #root',
   /<div id="root">\$\{cuerpo\}<\/div>/.test(leer('src/lib/servirGuia.js')),
   'no inyecta el contenido')
+
+// ---------------------------------------------------------------------------
+bloque('Puntualidad por vuelo: solo publicamos lo que podemos sostener')
+
+const filaBuena = {
+  vuelo: 'IB1082', origen: 'VLC', destino: 'MAD',
+  muestras: 14, puntuales: 10, suma_retraso: 168,
+  comparables: 9, error_aerolinea: 171, error_nuestro: 45,
+  actualizado: '2026-12-22T10:00:00Z',
+}
+const rp = resumenPublicable(filaBuena)
+comprobar('el porcentaje de puntualidad sale bien', rp.porcentajePuntual === 71, String(rp.porcentajePuntual))
+comprobar('el retraso medio también', rp.retrasoMedio === 12, String(rp.retrasoMedio))
+comprobar('y la ruta se conserva', rp.ruta === 'VLC → MAD', String(rp.ruta))
+
+// LA REGLA: con pocos datos no hay página. Un 100% sacado de dos vuelos es
+// una casualidad con pinta de dato, y cientos de páginas así son ruido.
+for (const n of [0, 1, 2, 4]) {
+  comprobar(`con ${n} vuelos medidos NO se publica`,
+    resumenPublicable({ ...filaBuena, muestras: n }) === null, 'publica igual')
+}
+comprobar(`con ${MIN_MUESTRAS} ya sí`,
+  resumenPublicable({ ...filaBuena, muestras: MIN_MUESTRAS }) !== null, 'no publica')
+
+comprobar('la comparación con la aerolínea necesita su propia muestra',
+  resumenPublicable({ ...filaBuena, comparables: 2 }).comparacion === undefined,
+  'compara con dos datos')
+
+for (const [bruto, esperado] of [['IB 1082', 'IB1082'], ['ib1082', 'IB1082'], ['../etc', null], ['', null]]) {
+  comprobar(`el código "${bruto}" se limpia a ${esperado}`, codigoLimpio(bruto) === esperado, String(codigoLimpio(bruto)))
+}
+
+// Honestidad: el número nunca va solo, siempre con su muestra.
+const htmlP = puntualidadComoHtml(rp, es, '/puntualidad')
+comprobar('la página dice sobre cuántos vuelos está medido',
+  /14 vuelos/.test(htmlP), 'no dice la muestra')
+comprobar('y explica qué cuenta como puntual', /15 minutos/.test(htmlP), 'no lo explica')
+comprobar('y manda al vuelo en directo', /href="\/\?code=IB1082"/.test(htmlP), 'no enlaza al buscador')
+
+const ldP = JSON.parse(datosPuntualidad(rp, 'https://isitlate.app/puntualidad/IB1082', 'es', es).replace(/\\u003c/g, '<'))
+comprobar('se publica como conjunto de datos', ldP['@type'] === 'Dataset', ldP['@type'])
+comprobar('con el tamaño de la muestra dentro',
+  ldP.variableMeasured.some((v) => v.value === 14), JSON.stringify(ldP.variableMeasured))
+
+// Sin datos suficientes, fuera de Google.
+const servidor = leer('src/lib/servirPuntualidad.js')
+comprobar('una página sin datos suficientes se marca noindex',
+  /'x-robots-tag': 'noindex'/.test(servidor) && /if \(!r\) return pagina\(html, false\)/.test(servidor),
+  'se indexaría una página vacía')
+
+comprobar('las páginas de puntualidad tienen su propio sitemap',
+  /sitemap-vuelos/.test(leer('vite.config.js')), 'no está en robots.txt')
 
 // ---------------------------------------------------------------------------
 console.log(`\n${fallos === 0 ? '✅' : '❌'} ${pruebas - fallos}/${pruebas} comprobaciones correctas`)

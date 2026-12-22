@@ -174,7 +174,13 @@ ${cuerpo}
       // Y que robots.txt diga dónde está, que es como lo encuentran.
       const robots = await readFile('dist/robots.txt', 'utf8')
       if (!robots.includes('Sitemap:')) {
-        await writeFile('dist/robots.txt', `${robots.trimEnd()}\n\nSitemap: ${url}/sitemap.xml\n`)
+        // Dos sitemaps: el de las páginas fijas, que se genera aquí, y el de
+        // las páginas de puntualidad, que se construye al pedirlo porque
+        // depende de cuántos vuelos llevemos medidos.
+        await writeFile(
+          'dist/robots.txt',
+          `${robots.trimEnd()}\n\nSitemap: ${url}/sitemap.xml\nSitemap: ${url}/sitemap-vuelos\n`,
+        )
       }
     },
   }

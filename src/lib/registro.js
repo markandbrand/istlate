@@ -188,6 +188,8 @@ async function asegurarEstadisticas(env) {
   await env.DB.prepare(
     `CREATE TABLE IF NOT EXISTS estadisticas (
        vuelo            TEXT PRIMARY KEY,
+       origen           TEXT,
+       destino          TEXT,
        muestras         INTEGER NOT NULL DEFAULT 0,
        puntuales        INTEGER NOT NULL DEFAULT 0,
        suma_retraso     INTEGER NOT NULL DEFAULT 0,
@@ -238,8 +240,8 @@ export async function consolidarYCaducar(env, hoy = new Date()) {
 
     // 1) Los vuelos ya cerrados pasan a ser números y se consumen.
     const cerradas = await env.DB.prepare(
-      `SELECT vuelo, fecha, llegada_programada, llegada_aerolinea,
-              llegada_prediccion, llegada_real
+      `SELECT vuelo, fecha, origen, destino, llegada_programada,
+              llegada_aerolinea, llegada_prediccion, llegada_real
          FROM predicciones WHERE cerrado_en IS NOT NULL LIMIT 200`,
     ).all()
 
@@ -250,10 +252,12 @@ export async function consolidarYCaducar(env, hoy = new Date()) {
         ordenes.push(
           env.DB.prepare(
             `INSERT INTO estadisticas
-               (vuelo, muestras, puntuales, suma_retraso, comparables,
-                error_aerolinea, error_nuestro, actualizado)
-             VALUES (?, 1, ?, ?, ?, ?, ?, ?)
+               (vuelo, origen, destino, muestras, puntuales, suma_retraso,
+                comparables, error_aerolinea, error_nuestro, actualizado)
+             VALUES (?, ?, ?, 1, ?, ?, ?, ?, ?, ?)
              ON CONFLICT (vuelo) DO UPDATE SET
+               origen          = COALESCE(excluded.origen, origen),
+               destino         = COALESCE(excluded.destino, destino),
                muestras        = muestras + 1,
                puntuales       = puntuales + excluded.puntuales,
                suma_retraso    = suma_retraso + excluded.suma_retraso,
@@ -261,7 +265,8 @@ export async function consolidarYCaducar(env, hoy = new Date()) {
                error_aerolinea = error_aerolinea + excluded.error_aerolinea,
                error_nuestro   = error_nuestro + excluded.error_nuestro,
                actualizado     = excluded.actualizado`,
-          ).bind(fila.vuelo, r.puntual, r.retraso, r.comparable,
+          ).bind(fila.vuelo, fila.origen ?? null, fila.destino ?? null,
+                 r.puntual, r.retraso, r.comparable,
                  r.errorAerolinea, r.errorNuestro, hoy.toISOString()),
         )
       }

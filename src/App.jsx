@@ -13,6 +13,7 @@ import { useI18n } from './i18n/index.jsx'
 import { isDemoRequested } from './lib/mode.js'
 import LegalPage from './components/LegalPage.jsx'
 import GuiaPage from './components/GuiaPage.jsx'
+import PuntualidadPage from './components/PuntualidadPage.jsx'
 import { LEGAL_COMPLETO, LISTA_ESPERA_ACTIVA } from './data/legal.js'
 import {
   codigoDeLaRuta,
@@ -33,6 +34,15 @@ import { fijarCanonical } from './lib/canonical.js'
  * porque el final de la dirección sale del contenido.
  */
 const GUIAS_BASE = { '/guias': 'es', '/guides': 'en' }
+/** Páginas de puntualidad, con la misma forma: índice y ficha por vuelo. */
+const PUNTUALIDAD_BASE = { '/puntualidad': 'es', '/punctuality': 'en' }
+
+function puntualidadDeLaRuta(ruta) {
+  for (const [base, locale] of Object.entries(PUNTUALIDAD_BASE)) {
+    if (ruta === base || ruta === `${base}/` || ruta.startsWith(`${base}/`)) return { locale }
+  }
+  return null
+}
 
 function guiaDeLaRuta(ruta) {
   for (const [base, locale] of Object.entries(GUIAS_BASE)) {
@@ -160,6 +170,19 @@ export default function App() {
   // redirects del SPA ya mandan cualquier ruta a index.html, y aquí se decide
   // qué pintar.
   const ruta = typeof window !== 'undefined' ? window.location.pathname : ''
+  const puntualidad = puntualidadDeLaRuta(ruta)
+  if (puntualidad) {
+    return (
+      <>
+        <Sky />
+        <div className="relative z-[2] mx-auto max-w-[900px] px-6">
+          <PuntualidadPage forceLocale={puntualidad.locale} />
+          <SiteFooter />
+        </div>
+      </>
+    )
+  }
+
   const guia = guiaDeLaRuta(ruta)
   if (guia) {
     return (
