@@ -1030,6 +1030,13 @@ comprobar('la función mete el contenido dentro de #root',
 // ---------------------------------------------------------------------------
 bloque('Puntualidad por vuelo: solo publicamos lo que podemos sostener')
 
+// Una página a la que no enlaza nadie es una página huérfana: Google la
+// visita poco y no le pasa autoridad. El sitemap no sustituye a un enlace.
+const pie = leer('src/components/SiteFooter.jsx')
+comprobar('se puede llegar a la puntualidad desde la web, no solo por el sitemap',
+  /'\/punctuality' : '\/puntualidad'/.test(pie), 'páginas huérfanas')
+comprobar('y a las guías también', /'\/guides' : '\/guias'/.test(pie), 'guías huérfanas')
+
 const filaBuena = {
   vuelo: 'IB1082', origen: 'VLC', destino: 'MAD',
   muestras: 14, puntuales: 10, suma_retraso: 168,

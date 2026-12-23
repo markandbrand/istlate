@@ -349,6 +349,7 @@ export default {
     footerLive: 'IsItLate? · Datos de vuelo de AeroDataBox',
     footerPrivacy: 'Política de privacidad',
     footerGuias: 'Guías',
+    footerPuntualidad: 'Puntualidad',
     footerTerms: 'Aviso legal',
     years: (n) => `${n.toLocaleString('es-ES')} años`,
   },
