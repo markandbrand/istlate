@@ -121,7 +121,22 @@ export async function medirHistorial(env, numero, crudo = false) {
     UNIDADES.historial,
   )
   const vuelos = Array.isArray(datos) ? datos : (datos?.flights ?? [])
-  if (crudo) return { crudo: vuelos[0] ?? datos }
+  if (crudo) {
+    // Resumen de TODO el historial, no de un vuelo: lo que hay que saber es
+    // si la hora revisada se mueve alguna vez respecto a la prevista. Si no
+    // se moviera nunca, todos saldrían puntuales y el dato sería mentira.
+    return {
+      vuelo: numero,
+      registros: vuelos.map((v) => ({
+        fecha: v?.arrival?.scheduledTime?.utc ?? null,
+        estado: v?.status ?? null,
+        calidad: (v?.arrival?.quality ?? []).join('+'),
+        prevista: v?.arrival?.scheduledTime?.utc ?? null,
+        revisada: v?.arrival?.revisedTime?.utc ?? null,
+        pista: v?.arrival?.runwayTime?.utc ?? null,
+      })),
+    }
+  }
 
   let muestras = 0
   let puntuales = 0
