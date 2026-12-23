@@ -1101,6 +1101,11 @@ comprobar('cada lote tiene un máximo', /max = 10/.test(siembra), 'no hay tope p
 for (const [o, d, esperado] of [
   ['VLC', 'IBZ', true], ['IBZ', 'VLC', true], ['PMI', 'MAD', true],
   ['IBZ', 'PMI', true], ['VLC', 'LGW', false], ['VLC', 'MAD', false],
+  // Canarias entra por el mismo motivo que Baleares: no hay alternativa al
+  // avión. Lo que NO entra es una isla con el extranjero: ahí competimos
+  // con media Europa y nos cuesta lo mismo.
+  ['LPA', 'MAD', true], ['TFN', 'LPA', true], ['ACE', 'BCN', true],
+  ['MAD', 'TFS', true], ['LPA', 'LGW', false], ['PMI', 'BER', false],
 ]) {
   comprobar(`${o}→${d} ${esperado ? 'entra' : 'no entra'} en la siembra`,
     esDelCorredor({ origen: o, destino: d }) === esperado, 'al revés')

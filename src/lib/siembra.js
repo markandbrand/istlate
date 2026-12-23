@@ -25,8 +25,22 @@ import { asegurarEstadisticas } from './registro.js'
 const PUNTUAL_MIN = 15
 const DIAS = 7
 
-/** Las islas. Un vuelo nos interesa si toca una de ellas. */
+/**
+ * Las islas. Un vuelo nos interesa si toca una de ellas.
+ *
+ * POR QUÉ LAS ISLAS Y NO TODO: ahí el avión no tiene alternativa. Si se
+ * cancela un Madrid–Barcelona coges el AVE y no pasa nada; si se cancela un
+ * Palma–Madrid te quedas tirado. Eso significa cancelaciones de verdad en
+ * temporales y en verano, gente buscando a la desesperada, y compensaciones
+ * que se reclaman. Las rutas peninsulares con tren rápido no nos
+ * diferencian en nada y nos costarían lo mismo.
+ */
 export const BALEARES = new Set(['PMI', 'IBZ', 'MAH'])
+
+/** Canarias. Mismo motivo, y encima con más temporal en invierno. */
+export const CANARIAS = new Set(['LPA', 'TFN', 'TFS', 'ACE', 'FUE', 'SPC', 'VDE', 'GMZ'])
+
+const esIsla = (iata) => BALEARES.has(iata) || CANARIAS.has(iata)
 
 /** Aeropuertos peninsulares con tráfico real hacia las islas. */
 export const PENINSULA = new Set([
@@ -45,13 +59,21 @@ export function esDelCorredor(v) {
   if (!v?.destino) return false
   const a = v.origen
   const b = v.destino
-  if (BALEARES.has(a) && (PENINSULA.has(b) || BALEARES.has(b))) return true
-  if (PENINSULA.has(a) && BALEARES.has(b)) return true
+  // Tiene que tocar una isla, y el otro extremo estar en España. Un
+  // Palma–Londres no entra: ahí ya competimos con media Europa.
+  if (esIsla(a) && (PENINSULA.has(b) || esIsla(b))) return true
+  if (PENINSULA.has(a) && esIsla(b)) return true
   return false
 }
 
-/** Aeropuertos de partida por defecto: el corredor Levante–Baleares. */
-export const AEROPUERTOS = ['VLC', 'IBZ', 'PMI', 'MAH']
+/**
+ * De dónde se descubren vuelos por defecto.
+ *
+ * Se sale desde las islas a propósito: así una sola llamada trae decenas de
+ * vuelos que ya cumplen el filtro. Saliendo de Madrid habría que pagar el
+ * descubrimiento entero para quedarnos con cuatro.
+ */
+export const AEROPUERTOS = ['PMI', 'IBZ', 'MAH', 'LPA', 'TFN', 'TFS', 'ACE', 'FUE']
 
 const iso = (d) => d.toISOString().slice(0, 10)
 const hace = (n) => iso(new Date(Date.now() - n * 86400000))
