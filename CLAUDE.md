@@ -20,6 +20,19 @@ bucles, más de 180 unidades apuntadas en una tarde.
 - Nada de bucles contra la API. Si hace falta esperar, se espera mirando
   `/version.json`.
 
+### La siembra de estadísticas
+
+Hay una excepción pensada: `/api/sembrar` pide historiales a propósito para
+llenar las páginas de puntualidad. Gasta 6 unidades por vuelo.
+
+- Solo funciona si existe la variable `CLAVE_SIEMBRA` en Cloudflare, y hay
+  que mandarla en cada llamada. Sin ella contesta 503 y no hace nada.
+- **Esa llave no se escribe nunca en el código.** Se pone a mano en
+  Cloudflare y se borra cuando la siembra ya no hace falta.
+- `?listar=1` enseña qué vuelos hay sin pagar un solo historial. Mirar
+  siempre la lista antes de gastar.
+- No se engancha al despliegue ni al tráfico. Solo a petición.
+
 ## 2. La web no miente nunca
 
 Dos fallos graves han salido de romper esto, y los dos llegaron a usuarios:
