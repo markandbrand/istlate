@@ -363,7 +363,10 @@ export async function pedirAlProveedorSinTocar(path, env, coste) {
     const motivo = await res.text().catch(() => '')
     throw new ProviderError(res.status, path, motivo.slice(0, 300))
   }
-  return res.json()
+  // Un 404 llega con el cuerpo vacío y res.json() revienta con un error que
+  // no dice nada ("Unexpected end of JSON input"). Vacío es "no hay datos".
+  const texto = await res.text()
+  return texto ? JSON.parse(texto) : null
 }
 
 export const esperarEntreLlamadas = () => pausa(MIN_ENTRE_LLAMADAS_MS)

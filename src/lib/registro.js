@@ -183,7 +183,7 @@ const DIAS_MAXIMO = 7
 
 let tablaEstadisticas = false
 
-async function asegurarEstadisticas(env) {
+export async function asegurarEstadisticas(env) {
   if (tablaEstadisticas) return
   await env.DB.prepare(
     `CREATE TABLE IF NOT EXISTS estadisticas (

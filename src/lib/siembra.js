@@ -20,6 +20,7 @@ import {
   pedirAlProveedorSinTocar,
   esperarEntreLlamadas,
 } from './flightService.js'
+import { asegurarEstadisticas } from './registro.js'
 
 const PUNTUAL_MIN = 15
 const DIAS = 7
@@ -113,13 +114,14 @@ export async function descubrir(env, iata, horas = 12, crudo = false) {
 }
 
 /** El historial de un vuelo, convertido en lo que guardamos de él. */
-export async function medirHistorial(env, numero) {
+export async function medirHistorial(env, numero, crudo = false) {
   const datos = await pedirAlProveedorSinTocar(
     `/flights/number/${numero}/${hace(DIAS)}/${hace(1)}?withAircraftImage=false&withLocation=false`,
     env,
     UNIDADES.historial,
   )
   const vuelos = Array.isArray(datos) ? datos : (datos?.flights ?? [])
+  if (crudo) return { crudo: vuelos[0] ?? datos }
 
   let muestras = 0
   let puntuales = 0
@@ -130,7 +132,11 @@ export async function medirHistorial(env, numero) {
   for (const v of vuelos) {
     const llegada = v?.arrival
     const programada = instante(llegada?.scheduledTime)
-    const real = instante(llegada?.actualTime) ?? instante(llegada?.runwayTime)
+    // El proveedor no manda "actualTime": la hora de verdad de un vuelo ya
+    // aterrizado es runwayTime, la toma de pista. Cuando no la tiene, vale
+    // revisedTime, que es la última hora que publicó la aerolínea. No es lo
+    // mismo, pero para un vuelo pasado es lo más cerca que hay del dato real.
+    const real = instante(llegada?.runwayTime) ?? instante(llegada?.revisedTime)
     const retraso = minutos(programada, real)
     if (retraso == null) continue
 
@@ -149,6 +155,9 @@ export async function medirHistorial(env, numero) {
 
 /** Guarda lo medido. Suma a lo que ya hubiera, no lo pisa. */
 export async function guardar(env, m) {
+  // La tabla puede existir de antes sin las columnas de origen y destino:
+  // esto las añade. Sin esta línea la siembra fallaba en cada escritura.
+  await asegurarEstadisticas(env)
   await env.DB.prepare(
     `INSERT INTO estadisticas
        (vuelo, origen, destino, muestras, puntuales, suma_retraso,
@@ -182,7 +191,7 @@ async function yaSembrados(env) {
  * `soloListar` descubre los vuelos y NO paga ni un historial: sirve para ver
  * la lista antes de decidir gastar.
  */
-export async function sembrar(env, { aeropuertos = AEROPUERTOS, max = 10, soloListar = false, crudo = false, todos = false } = {}) {
+export async function sembrar(env, { aeropuertos = AEROPUERTOS, max = 10, soloListar = false, crudo = false, todos = false, crudoHistorial = false } = {}) {
   const descubiertos = []
   const errores = []
 
@@ -215,6 +224,10 @@ export async function sembrar(env, { aeropuertos = AEROPUERTOS, max = 10, soloLi
   }
 
   const sembrados = []
+  if (crudoHistorial && pendientes.length) {
+    return await medirHistorial(env, pendientes[0].vuelo, true)
+  }
+
   for (const v of pendientes.slice(0, max)) {
     try {
       const medido = await medirHistorial(env, v.vuelo)

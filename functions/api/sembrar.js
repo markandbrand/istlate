@@ -40,6 +40,8 @@ export const onRequestGet = async ({ request, env }) => {
   const crudo = url.searchParams.get('crudo') === '1'
   // Sin filtrar por el corredor Baleares–península. Por defecto se filtra.
   const todos = url.searchParams.get('todos') === '1'
+  // Enseña un historial tal cual lo manda el proveedor.
+  const crudoHistorial = url.searchParams.get('crudohist') === '1'
   const max = Math.min(Number(url.searchParams.get('max') ?? 10) || 10, 25)
   const aeropuertos = (url.searchParams.get('aeropuertos') ?? '')
     .split(',')
@@ -53,6 +55,7 @@ export const onRequestGet = async ({ request, env }) => {
       soloListar,
       crudo,
       todos,
+      crudoHistorial,
     })
     return json(resultado)
   } catch (err) {
