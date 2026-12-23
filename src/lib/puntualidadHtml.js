@@ -5,6 +5,8 @@
  * mitad de los rastreadores no existen. Y estas nacen justo para que las
  * encuentre Google cuando alguien busca "IB1082".
  */
+import { pieComoHtml } from './pieHtml.js'
+
 const esc = (t) =>
   String(t ?? '')
     .replace(/&/g, '&amp;')
@@ -19,7 +21,7 @@ const dato = (etiqueta, valor, nota) => `
           ${nota ? `<div class="mt-1 text-[12px] text-ink-dim">${esc(nota)}</div>` : ''}
         </div>`
 
-export function puntualidadComoHtml(r, copy, base) {
+export function puntualidadComoHtml(r, copy, base, idioma = 'es') {
   const c = copy.puntualidad
   return `<div class="relative z-[2] mx-auto max-w-[900px] px-6"><div class="mx-auto max-w-[720px] pt-[26px] pb-[80px]">
     <a href="${esc(base)}" class="mb-8 inline-flex items-center gap-2 font-display text-[21px] font-bold text-blue">← IsItLate?</a>
@@ -53,10 +55,11 @@ export function puntualidadComoHtml(r, copy, base) {
         <a href="/?code=${esc(r.vuelo)}" class="inline-block rounded-[11px] bg-blue px-6 py-3 font-display text-[14.5px] font-semibold text-white no-underline">${esc(c.ctaBoton(r.vuelo))}</a>
       </div>
     </div>
+    ${pieComoHtml(copy, idioma)}
   </div></div>`
 }
 
-export function indicePuntualidadComoHtml(filas, copy, base) {
+export function indicePuntualidadComoHtml(filas, copy, base, idioma = 'es') {
   const c = copy.puntualidad
   return `<div class="relative z-[2] mx-auto max-w-[900px] px-6"><div class="mx-auto max-w-[720px] pt-[26px] pb-[80px]">
     <a href="/" class="mb-8 inline-flex items-center gap-2 font-display text-[21px] font-bold text-blue">← IsItLate?</a>
@@ -76,6 +79,7 @@ export function indicePuntualidadComoHtml(filas, copy, base) {
           : `<p class="mt-0 mb-0 text-[14.5px] leading-[1.6] text-ink-dim">${esc(c.indiceVacio)}</p>`
       }
     </div>
+    ${pieComoHtml(copy, idioma)}
   </div></div>`
 }
 

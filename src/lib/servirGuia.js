@@ -74,7 +74,7 @@ export async function servirGuia({ request, env, params }, idioma = 'es') {
             descripcion: escaparTexto(i.descripcion),
             canonical: sitio ? `${sitio}${base}` : null,
           }),
-          indiceComoHtml(guias, copy, base),
+          indiceComoHtml(guias, copy, base, idioma),
         ),
       )
     }
@@ -92,7 +92,7 @@ export async function servirGuia({ request, env, params }, idioma = 'es') {
           descripcion: escaparTexto(guia.resumen),
           canonical: sitio ? url : null,
         }),
-        guiaComoHtml(guia, copy, base),
+        guiaComoHtml(guia, copy, base, idioma),
         datosEstructurados(guia, url, lang),
       ),
     )

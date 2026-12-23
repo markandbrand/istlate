@@ -19,6 +19,8 @@
 
 import { afiliado } from '../data/afiliados.js'
 
+import { pieComoHtml } from './pieHtml.js'
+
 const esc = (t) =>
   String(t ?? '')
     .replace(/&/g, '&amp;')
@@ -71,7 +73,7 @@ function bloqueReclamacion(guia, copy) {
       </div>`
 }
 
-export function guiaComoHtml(guia, copy, base) {
+export function guiaComoHtml(guia, copy, base, idioma = 'es') {
   const c = copy.guias
   return `<div class="relative z-[2] mx-auto max-w-[900px] px-6"><div class="mx-auto max-w-[720px] pt-[26px] pb-[80px]">
     <a href="${esc(base)}" class="mb-8 inline-flex items-center gap-2 font-display text-[21px] font-bold text-blue">← IsItLate?</a>
@@ -86,11 +88,12 @@ export function guiaComoHtml(guia, copy, base) {
         <a href="/" class="inline-block rounded-[11px] bg-blue px-6 py-3 font-display text-[14.5px] font-semibold text-white no-underline">${esc(c.ctaBoton)}</a>
       </div>
     </div>
+    ${pieComoHtml(copy, idioma)}
   </div></div>`
 }
 
 /** El índice de guías. */
-export function indiceComoHtml(guias, copy, base) {
+export function indiceComoHtml(guias, copy, base, idioma = 'es') {
   const c = copy.guias
   return `<div class="relative z-[2] mx-auto max-w-[900px] px-6"><div class="mx-auto max-w-[720px] pt-[26px] pb-[80px]">
     <a href="/" class="mb-8 inline-flex items-center gap-2 font-display text-[21px] font-bold text-blue">← IsItLate?</a>
@@ -108,6 +111,7 @@ export function indiceComoHtml(guias, copy, base) {
           .join('')}
       </ul>
     </div>
+    ${pieComoHtml(copy, idioma)}
   </div></div>`
 }
 

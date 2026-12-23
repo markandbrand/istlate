@@ -1037,6 +1037,21 @@ comprobar('se puede llegar a la puntualidad desde la web, no solo por el sitemap
   /'\/punctuality' : '\/puntualidad'/.test(pie), 'páginas huérfanas')
 comprobar('y a las guías también', /'\/guides' : '\/guias'/.test(pie), 'guías huérfanas')
 
+// Y el pie tiene que estar también en el HTML del servidor: si solo lo
+// pinta React, los rastreadores que no ejecutan JavaScript no ven ni un
+// enlace y las páginas siguen siendo huérfanas para ellos.
+{
+  const htmlGuia = guiaComoHtml(GUIAS_ES[0], es, '/guias', 'es')
+  for (const ruta of ['/puntualidad', '/guias', '/privacidad', '/aviso-legal']) {
+    comprobar(`el HTML servido enlaza a ${ruta}`,
+      htmlGuia.includes(`href="${ruta}"`), 'solo se enlaza con JavaScript')
+  }
+  const htmlEn = guiaComoHtml(GUIAS_EN[0], en, '/guides', 'en')
+  comprobar('y en inglés apunta a las direcciones inglesas',
+    htmlEn.includes('href="/punctuality"') && !htmlEn.includes('href="/puntualidad"'),
+    'mezcla idiomas')
+}
+
 const filaBuena = {
   vuelo: 'IB1082', origen: 'VLC', destino: 'MAD',
   muestras: 14, puntuales: 10, suma_retraso: 168,
