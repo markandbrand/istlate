@@ -211,6 +211,7 @@ export default {
       indiceTitulo: 'Guides',
       indiceTexto:
         'What you are actually owed when a flight goes wrong, explained the way a friend who knows would tell you. No small print, and we say when you are owed nothing too.',
+      reclamaTitulo: '⚖️ And if it happened to you?',
       ctaTitulo: 'And how is your flight today?',
       ctaTexto:
         'Type your flight number and we will tell you, in plain language, whether it leaves on time, when it really lands, and if you are owed money.',

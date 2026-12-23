@@ -3,6 +3,7 @@
 export const GUIAS = [
   {
     slug: 'cancelled-flight',
+    reclamacion: true,
     titulo: 'Your flight was cancelled: what you are owed and what to do',
     breve: 'Cancelled flight',
     resumen:
@@ -97,6 +98,7 @@ export const GUIAS = [
 
   {
     slug: 'delayed-flight',
+    reclamacion: true,
     titulo: 'Your flight is landing late: when you are owed money',
     breve: 'Delayed flight',
     resumen:
@@ -245,6 +247,7 @@ export const GUIAS = [
 
   {
     slug: 'airline-strike',
+    reclamacion: true,
     titulo: 'Strikes and your flight: when you get paid and when you do not',
     breve: 'Strikes',
     resumen:
@@ -303,6 +306,7 @@ export const GUIAS = [
 
   {
     slug: 'denied-boarding',
+    reclamacion: true,
     titulo: 'Overbooking: bumped off a flight you paid for',
     breve: 'Overbooking',
     resumen:

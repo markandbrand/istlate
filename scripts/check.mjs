@@ -1141,5 +1141,33 @@ for (const f of ['src/lib/flightService.js', 'src/lib/servirPuntualidad.js']) {
 }
 
 // ---------------------------------------------------------------------------
+bloque('El enlace de reclamación solo donde de verdad puede haber dinero')
+
+const CON_DINERO = {
+  es: ['vuelo-cancelado', 'vuelo-retrasado', 'huelga-aerolinea', 'overbooking'],
+  en: ['cancelled-flight', 'delayed-flight', 'airline-strike', 'denied-boarding'],
+}
+for (const [idioma, guias, copia] of [['es', GUIAS_ES, es], ['en', GUIAS_EN, en]]) {
+  for (const g of guias) {
+    const debe = CON_DINERO[idioma].includes(g.slug)
+    const html = guiaComoHtml(g, copia, '/guias')
+    const tiene = /rel="noopener nofollow sponsored"/.test(html)
+    comprobar(`${idioma}/${g.slug} ${debe ? 'lleva' : 'NO lleva'} enlace de reclamación`,
+      tiene === debe,
+      debe ? 'falta el enlace donde sí hay derecho' : 'manda a reclamar algo que no se puede reclamar')
+  }
+}
+
+// Si el enlace de afiliado no estuviera puesto, la información tiene que
+// salir igual: que cobremos o no no cambia lo que se le cuenta a la gente.
+comprobar('sin afiliado, la guía sigue diciendo que puede reclamar solo',
+  /socio \? k\.tambienSolo : k\.puedesSolo/.test(leer('src/lib/guiaHtml.js')),
+  'la información dependería de que cobremos')
+
+comprobar('el enlace va marcado como patrocinado, como exige la ley',
+  /rel="noopener nofollow sponsored"/.test(guiaComoHtml(GUIAS_ES[0], es, '/guias')),
+  'enlace de pago sin marcar')
+
+// ---------------------------------------------------------------------------
 console.log(`\n${fallos === 0 ? '✅' : '❌'} ${pruebas - fallos}/${pruebas} comprobaciones correctas`)
 process.exit(fallos === 0 ? 0 : 1)

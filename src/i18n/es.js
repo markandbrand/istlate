@@ -234,6 +234,7 @@ export default {
       indiceTitulo: 'Guías',
       indiceTexto:
         'Lo que de verdad te corresponde cuando un vuelo se tuerce, explicado como te lo contaría un amigo que se lo sabe. Sin letra pequeña y diciendo también cuándo no te deben nada.',
+      reclamaTitulo: '⚖️ ¿Y si te ha pasado a ti?',
       ctaTitulo: '¿Y tu vuelo de hoy, cómo va?',
       ctaTexto:
         'Pon tu número de vuelo y te decimos en lenguaje normal si sale a su hora, cuándo aterriza de verdad y si te deben dinero.',

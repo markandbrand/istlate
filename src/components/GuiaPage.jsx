@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { useI18n } from '../i18n/index.jsx'
+import { afiliado } from '../data/afiliados.js'
 import { GUIAS as GUIAS_ES } from '../content/guias.es.js'
 import { GUIAS as GUIAS_EN } from '../content/guias.en.js'
 
@@ -67,6 +68,31 @@ export default function GuiaPage({ forceLocale, slug }) {
                 )}
               </section>
             ))}
+
+            {/*
+              El enlace de reclamación, solo donde de verdad puede haber
+              dinero. En la guía de a qué hora llegar al aeropuerto NO va:
+              ahí perder el vuelo es cosa tuya y no hay nada que reclamar.
+            */}
+            {guia.reclamacion && (
+              <div className="mt-9 rounded-card border-2 border-alert-line bg-alert-dim px-6 py-5">
+                <b className="mb-2 block font-display text-[15px] text-alert-ink">{c.reclamaTitulo}</b>
+                {afiliado('reclamaciones') && (
+                  <a
+                    href={afiliado('reclamaciones').url}
+                    target="_blank"
+                    rel="noopener nofollow sponsored"
+                    className="mt-1 mb-2 inline-block rounded-[11px] bg-blue px-5 py-3 font-display text-[14px] font-semibold text-white no-underline hover:bg-blue-hover"
+                  >
+                    {copy.compensacion.boton(afiliado('reclamaciones').nombre)}
+                  </a>
+                )}
+                <p className="mt-0 mb-2 text-[13px] leading-[1.5] text-ink-dim">
+                  {afiliado('reclamaciones') ? copy.compensacion.tambienSolo : copy.compensacion.puedesSolo}
+                </p>
+                <p className="mt-0 mb-0 text-[12px] leading-[1.5] text-muted">{copy.compensacion.aviso}</p>
+              </div>
+            )}
 
             {/* El motivo de que exista la guía: que acabe en el producto. */}
             <div className="mt-9 rounded-2xl border-2 border-[#bfe9d6] bg-green-dim px-6 py-6 text-center">

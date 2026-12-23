@@ -23,6 +23,7 @@
 export const GUIAS = [
   {
     slug: 'vuelo-cancelado',
+    reclamacion: true,
     titulo: 'Te han cancelado el vuelo: qué te deben y qué hacer',
     breve: 'Vuelo cancelado',
     resumen:
@@ -122,6 +123,7 @@ export const GUIAS = [
 
   {
     slug: 'vuelo-retrasado',
+    reclamacion: true,
     titulo: 'Tu vuelo llega tarde: cuándo te deben dinero',
     breve: 'Vuelo retrasado',
     resumen:
@@ -272,6 +274,7 @@ export const GUIAS = [
 
   {
     slug: 'huelga-aerolinea',
+    reclamacion: true,
     titulo: 'Huelga y tu vuelo: cuándo te pagan y cuándo no',
     breve: 'Huelgas',
     resumen:
@@ -330,6 +333,7 @@ export const GUIAS = [
 
   {
     slug: 'overbooking',
+    reclamacion: true,
     titulo: 'Overbooking: te han dejado en tierra con billete',
     breve: 'Overbooking',
     resumen:

@@ -17,6 +17,8 @@
  * sin meter React entero en la función, y no compensa.
  */
 
+import { afiliado } from '../data/afiliados.js'
+
 const esc = (t) =>
   String(t ?? '')
     .replace(/&/g, '&amp;')
@@ -40,6 +42,35 @@ const seccion = (s) => `
       </section>`
 
 /** Una guía entera. */
+
+/**
+ * «¿Y si te ha pasado a ti?»: el enlace de reclamación al final de la guía.
+ *
+ * Solo en las guías donde de verdad puede haber dinero (cancelación, retraso
+ * largo, huelga de la propia aerolínea, overbooking). En la de a qué hora
+ * llegar al aeropuerto NO va: ahí perder el vuelo es cosa tuya y no hay
+ * nada que reclamar. Poner el enlace sería mandar a la gente a perder el
+ * tiempo, que es justo lo que esta web no hace.
+ *
+ * Los textos se reutilizan del panel de compensación, ya revisados, para
+ * que no haya dos versiones de lo mismo contándolo distinto.
+ */
+function bloqueReclamacion(guia, copy) {
+  if (!guia?.reclamacion) return ''
+  const socio = afiliado('reclamaciones')
+  const k = copy.compensacion
+  return `<div class="mt-9 rounded-card border-2 border-alert-line bg-alert-dim px-6 py-5">
+        <b class="mb-2 block font-display text-[15px] text-alert-ink">${esc(copy.guias.reclamaTitulo)}</b>
+        ${
+          socio
+            ? `<a href="${esc(socio.url)}" target="_blank" rel="noopener nofollow sponsored" class="mt-1 mb-2 inline-block rounded-[11px] bg-blue px-5 py-3 font-display text-[14px] font-semibold text-white no-underline">${esc(k.boton(socio.nombre))}</a>`
+            : ''
+        }
+        <p class="mt-0 mb-2 text-[13px] leading-[1.5] text-ink-dim">${esc(socio ? k.tambienSolo : k.puedesSolo)}</p>
+        <p class="mt-0 mb-0 text-[12px] leading-[1.5] text-muted">${esc(k.aviso)}</p>
+      </div>`
+}
+
 export function guiaComoHtml(guia, copy, base) {
   const c = copy.guias
   return `<div class="relative z-[2] mx-auto max-w-[900px] px-6"><div class="mx-auto max-w-[720px] pt-[26px] pb-[80px]">
@@ -48,6 +79,7 @@ export function guiaComoHtml(guia, copy, base) {
       <h1 class="mt-0 mb-2 font-display text-[30px] leading-[1.15] font-bold">${esc(guia.titulo)}</h1>
       <p class="mt-0 mb-8 text-[13px] text-ink-dim">${esc(c.updated)} ${esc(guia.actualizado)}</p>
       ${guia.secciones.map(seccion).join('')}
+      ${bloqueReclamacion(guia, copy)}
       <div class="mt-9 rounded-2xl border-2 border-[#bfe9d6] bg-green-dim px-6 py-6 text-center">
         <b class="mb-1.5 block font-display text-[18px]">${esc(c.ctaTitulo)}</b>
         <p class="mt-0 mb-4 text-[14px] leading-[1.55] text-ink-dim">${esc(c.ctaTexto)}</p>
