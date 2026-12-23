@@ -1060,6 +1060,9 @@ for (const [bruto, esperado] of [['IB 1082', 'IB1082'], ['ib1082', 'IB1082'], ['
 
 // Honestidad: el número nunca va solo, siempre con su muestra.
 const htmlP = puntualidadComoHtml(rp, es, '/puntualidad')
+comprobar('el texto habla de LLEGAR puntual, que es lo que medimos',
+  /llega puntual/.test(es.puntualidad.resumen(rp)) && !/sale puntual/.test(es.puntualidad.resumen(rp)),
+  es.puntualidad.resumen(rp))
 comprobar('la página dice sobre cuántos vuelos está medido',
   /14 vuelos/.test(htmlP), 'no dice la muestra')
 comprobar('y explica qué cuenta como puntual', /15 minutos/.test(htmlP), 'no lo explica')

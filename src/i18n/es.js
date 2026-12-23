@@ -247,7 +247,7 @@ export default {
     puntualidad: {
       titulo: (v, ruta) => (ruta ? `Puntualidad del vuelo ${v} (${ruta})` : `Puntualidad del vuelo ${v}`),
       resumen: (r) =>
-        `El ${r.vuelo} sale puntual el ${r.porcentajePuntual}% de los días, con ${r.retrasoMedio} minutos de retraso medio. Medido sobre ${r.muestras} vuelos.`,
+        `El ${r.vuelo} llega puntual el ${r.porcentajePuntual}% de los días, con ${r.retrasoMedio} minutos de retraso medio. Medido sobre ${r.muestras} vuelos.`,
       sale: 'Llega puntual',
       delLosDias: 'de los días',
       retrasoMedio: 'Retraso medio',
