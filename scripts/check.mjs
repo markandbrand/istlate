@@ -1122,6 +1122,9 @@ comprobar('lo que se bloquea se devuelve a su propia cuenta',
 
 comprobar('si se acaba el presupuesto, para',
   /presupuesto\|budget/.test(siembra), 'seguiría intentándolo')
+comprobar('un vuelo cancelado o desviado cuenta como NO puntual',
+  /cancel\|divert/.test(siembra) && /muestras \+= 1/.test(siembra),
+  'los desvíos se ignorarían y la ruta parecería mejor de lo que es')
 comprobar('llegar antes de hora no cuenta como retraso negativo',
   /Math\.max\(0, retraso\)/.test(siembra), 'las medias saldrían falseadas')
 

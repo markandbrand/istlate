@@ -146,6 +146,21 @@ export async function medirHistorial(env, numero, crudo = false) {
 
   for (const v of vuelos) {
     const llegada = v?.arrival
+    const estado = String(v?.status ?? '')
+
+    // Un vuelo cancelado o desviado NO llegó a su hora, ni a ninguna. Entra
+    // en la cuenta como "no puntual", pero no suma minutos a la media: un
+    // desvío contado como "20 minutos tarde" suaviza un marrón enorme, y
+    // dejarlo fuera del todo haría parecer mejores las rutas que más se
+    // cancelan, que es exactamente al revés de lo que le interesa saber a
+    // quien mira esta página.
+    if (/cancel|divert/i.test(estado)) {
+      muestras += 1
+      destino ??= llegada?.airport?.iata ?? null
+      origen ??= v?.departure?.airport?.iata ?? null
+      continue
+    }
+
     const programada = instante(llegada?.scheduledTime)
     // El proveedor no manda "actualTime": la hora de verdad de un vuelo ya
     // aterrizado es runwayTime, la toma de pista. Cuando no la tiene, vale
