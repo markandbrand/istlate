@@ -24,6 +24,31 @@ import {
 const PUNTUAL_MIN = 15
 const DIAS = 7
 
+/** Las islas. Un vuelo nos interesa si toca una de ellas. */
+export const BALEARES = new Set(['PMI', 'IBZ', 'MAH'])
+
+/** Aeropuertos peninsulares con tráfico real hacia las islas. */
+export const PENINSULA = new Set([
+  'VLC', 'BCN', 'MAD', 'ALC', 'AGP', 'SVQ', 'BIO', 'ZAZ', 'VLL', 'LEI', 'RMU', 'SCQ', 'OVD', 'GRX',
+])
+
+/**
+ * ¿Nos interesa este vuelo?
+ *
+ * El corredor Baleares–península es el que pidió el dueño, y tiene sentido:
+ * son rutas con cancelaciones de verdad en temporales y en verano, mucha
+ * gente buscándolas, y poca competencia en Google. Un Valencia–Londres no
+ * nos diferencia en nada.
+ */
+export function esDelCorredor(v) {
+  if (!v?.destino) return false
+  const a = v.origen
+  const b = v.destino
+  if (BALEARES.has(a) && (PENINSULA.has(b) || BALEARES.has(b))) return true
+  if (PENINSULA.has(a) && BALEARES.has(b)) return true
+  return false
+}
+
 /** Aeropuertos de partida por defecto: el corredor Levante–Baleares. */
 export const AEROPUERTOS = ['VLC', 'IBZ', 'PMI', 'MAH']
 
@@ -77,7 +102,10 @@ export async function descubrir(env, iata, horas = 12, crudo = false) {
     vistos.set(numero, {
       vuelo: numero,
       origen: iata,
-      destino: v?.movement?.airport?.iata ?? null,
+      // Con withLeg el proveedor manda el tramo entero (departure/arrival).
+      // Sin él manda un único "movement". Se aceptan las dos formas porque
+      // ya ha cambiado de una a otra sin avisar.
+      destino: v?.arrival?.airport?.iata ?? v?.movement?.airport?.iata ?? null,
       aerolinea: v?.airline?.name ?? null,
     })
   }
@@ -154,7 +182,7 @@ async function yaSembrados(env) {
  * `soloListar` descubre los vuelos y NO paga ni un historial: sirve para ver
  * la lista antes de decidir gastar.
  */
-export async function sembrar(env, { aeropuertos = AEROPUERTOS, max = 10, soloListar = false, crudo = false } = {}) {
+export async function sembrar(env, { aeropuertos = AEROPUERTOS, max = 10, soloListar = false, crudo = false, todos = false } = {}) {
   const descubiertos = []
   const errores = []
 
@@ -170,14 +198,17 @@ export async function sembrar(env, { aeropuertos = AEROPUERTOS, max = 10, soloLi
   }
 
   const hechos = await yaSembrados(env)
-  const pendientes = descubiertos.filter((v) => !hechos.has(v.vuelo))
+  const delCorredor = todos ? descubiertos : descubiertos.filter(esDelCorredor)
+  const pendientes = delCorredor.filter((v) => !hechos.has(v.vuelo))
 
   if (soloListar) {
     return {
       modo: 'solo listar',
       gastado: `${aeropuertos.length * UNIDADES.historial} unidades (descubrimiento)`,
       encontrados: descubiertos.length,
-      yaMedidos: descubiertos.length - pendientes.length,
+      delCorredor: delCorredor.length,
+      yaMedidos: delCorredor.length - pendientes.length,
+      costeDeSembrarlos: `${pendientes.length * UNIDADES.historial} unidades`,
       pendientes: pendientes.map((v) => `${v.vuelo} ${v.origen}→${v.destino ?? '?'}`),
       errores,
     }

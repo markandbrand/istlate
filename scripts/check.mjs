@@ -24,6 +24,7 @@ import { GUIAS as GUIAS_EN } from '../src/content/guias.en.js'
 import { reescribirMeta } from '../src/lib/vistaPrevia.js'
 import { guiaComoHtml, indiceComoHtml, datosEstructurados } from '../src/lib/guiaHtml.js'
 import { resumenPublicable, codigoLimpio, MIN_MUESTRAS } from '../src/lib/puntualidad.js'
+import { esDelCorredor } from '../src/lib/siembra.js'
 import { puntualidadComoHtml, datosPuntualidad } from '../src/lib/puntualidadHtml.js'
 import { necesitaDatos, necesitaTraslado } from '../src/lib/datos.js'
 import { esDeLaUE } from '../src/data/paises.js'
@@ -1091,6 +1092,18 @@ comprobar('la llave NO está escrita en el código',
 
 const siembra = leer('src/lib/siembra.js')
 comprobar('cada lote tiene un máximo', /max = 10/.test(siembra), 'no hay tope por llamada')
+
+// El corredor que se siembra: Baleares, que es donde hay cancelaciones de
+// verdad y poca competencia. Un Valencia–Londres no nos diferencia en nada.
+for (const [o, d, esperado] of [
+  ['VLC', 'IBZ', true], ['IBZ', 'VLC', true], ['PMI', 'MAD', true],
+  ['IBZ', 'PMI', true], ['VLC', 'LGW', false], ['VLC', 'MAD', false],
+]) {
+  comprobar(`${o}→${d} ${esperado ? 'entra' : 'no entra'} en la siembra`,
+    esDelCorredor({ origen: o, destino: d }) === esperado, 'al revés')
+}
+comprobar('sin destino conocido no se siembra',
+  esDelCorredor({ origen: 'VLC', destino: null }) === false, 'se sembraría a ciegas')
 comprobar('los vuelos ya medidos no se vuelven a pagar',
   /yaSembrados/.test(siembra) && /!hechos\.has/.test(siembra), 'se pagarían dos veces')
 comprobar('se puede ver la lista sin gastar historiales',

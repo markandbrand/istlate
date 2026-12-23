@@ -38,6 +38,8 @@ export const onRequestGet = async ({ request, env }) => {
   const soloListar = url.searchParams.get('listar') === '1'
   // Enseña un vuelo tal y como lo manda el proveedor, para ver qué campos trae.
   const crudo = url.searchParams.get('crudo') === '1'
+  // Sin filtrar por el corredor Baleares–península. Por defecto se filtra.
+  const todos = url.searchParams.get('todos') === '1'
   const max = Math.min(Number(url.searchParams.get('max') ?? 10) || 10, 25)
   const aeropuertos = (url.searchParams.get('aeropuertos') ?? '')
     .split(',')
@@ -50,6 +52,7 @@ export const onRequestGet = async ({ request, env }) => {
       max,
       soloListar,
       crudo,
+      todos,
     })
     return json(resultado)
   } catch (err) {
