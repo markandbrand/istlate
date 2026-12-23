@@ -229,6 +229,11 @@ export const UNIDADES = { vuelo: 2, rotacion: 2, historial: 6 }
  * abajo es solo el respaldo para cuando no hay base de datos.
  */
 const PRESUPUESTO_POR_DEFECTO = 150
+
+// Lo que puede gastar la siembra en un día, aparte del tráfico. Da para unos
+// 100 vuelos a 6 unidades, que es el corredor entero de Baleares de una vez.
+// Es gasto a petición y bajo llave, no puede dispararlo una visita.
+const SIEMBRA_POR_DEFECTO = 650
 /** A partir de aquí conviene avisar al dueño, antes de quedarse sin nada. */
 const AVISAR_AL = 0.7
 
@@ -240,6 +245,18 @@ class BudgetError extends Error {
     super(`Presupuesto diario agotado (${gastadas}/${tope} unidades)`)
     this.status = 'presupuesto'
   }
+}
+
+/**
+ * Tope de la siembra, aparte del tráfico.
+ *
+ * La siembra es un gasto decidido a mano y acotado, no una avalancha de
+ * visitas. Si compartiera tope con el tráfico, sembrar dejaría la web sin
+ * búsquedas el resto del día, que es justo lo que no queremos.
+ */
+function topeSiembra(env) {
+  const puesto = Number(env?.PRESUPUESTO_SIEMBRA)
+  return Number.isFinite(puesto) && puesto > 0 ? puesto : SIEMBRA_POR_DEFECTO
 }
 
 function topeDiario(env) {
@@ -254,12 +271,13 @@ function topeDiario(env) {
  * que varias instancias atendiendo a la vez no se pisan. Sin ella, se cae al
  * contador en memoria de cada instancia, que frena pero no corta.
  */
-async function reservar(coste, env) {
-  const tope = topeDiario(env)
+async function reservar(coste, env, deSiembra = false) {
+  const tope = deSiembra ? topeSiembra(env) : topeDiario(env)
 
-  const enBase = await sumarGasto(env, coste)
+  const enBase = await sumarGasto(env, coste, deSiembra)
   if (enBase) {
-    // La cabecera de diagnóstico sigue enseñando el total real.
+    const llevamos = deSiembra ? enBase.sembrado : enBase.unidades
+    // La cabecera de diagnóstico sigue enseñando el total del tráfico.
     gasto.unidades = enBase.unidades
     gasto.dia = today()
     // Al pasarse hay que devolver lo apuntado: la llamada no se va a hacer.
@@ -267,11 +285,12 @@ async function reservar(coste, env) {
     // gasto real. Hoy marcaba 204 unidades con un tope de 60, y la mayoría
     // eran intentos que nunca llegaron al proveedor: imposible saber cuánto
     // se había gastado de verdad.
-    if (enBase.unidades > tope) {
-      await devolverGasto(env, coste)
-      throw new BudgetError(enBase.unidades, tope)
+    if (llevamos > tope) {
+      await devolverGasto(env, coste, deSiembra)
+      throw new BudgetError(llevamos, tope)
     }
-    if (!enBase.avisado && enBase.unidades >= tope * AVISAR_AL) {
+    // El aviso al dueño es para el tráfico normal: la siembra la lanza él.
+    if (!deSiembra && !enBase.avisado && enBase.unidades >= tope * AVISAR_AL) {
       await marcarAvisado(env)
       await avisarAlDueno(enBase.unidades, tope, env)
     }
@@ -349,8 +368,8 @@ class ProviderError extends Error {
  * igual el tope de gasto y el ritmo entre llamadas: son las dos reglas que
  * no se pueden saltar por ningún camino.
  */
-export async function pedirAlProveedorSinTocar(path, env, coste) {
-  await reservar(coste, env)
+export async function pedirAlProveedorSinTocar(path, env, coste, deSiembra = true) {
+  await reservar(coste, env, deSiembra)
   const host = env.AERODATABOX_HOST || 'aerodatabox.p.rapidapi.com'
   const res = await fetch(`https://${host}${path}`, {
     headers: {

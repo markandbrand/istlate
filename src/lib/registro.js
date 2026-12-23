@@ -106,18 +106,47 @@ export async function completarReales(env, vuelo, fecha) {
  * Devuelve null si no hay base de datos, para que quien llama sepa que tiene
  * que apañarse con el contador en memoria.
  */
-export async function sumarGasto(env, unidades) {
+let columnaSiembra = false
+
+/**
+ * La columna donde se apunta lo que gasta la siembra.
+ *
+ * Va aparte del gasto normal a propósito: el tope diario existe para que una
+ * tarde de tráfico no funda el mes, y la siembra es un gasto decidido a mano,
+ * puntual y con su propio tope. Mezclarlos tenía dos efectos malos: sembrar
+ * dejaba a la web sin búsquedas el resto del día, y el tope del tráfico
+ * frenaba una siembra que estaba haciendo justo lo que queríamos.
+ */
+async function asegurarColumnaSiembra(env) {
+  if (columnaSiembra) return
+  try {
+    await env.DB.prepare('ALTER TABLE gasto ADD COLUMN sembrado INTEGER NOT NULL DEFAULT 0').run()
+  } catch (err) {
+    if (!/duplicate column/i.test(err.message ?? '')) throw err
+  }
+  columnaSiembra = true
+}
+
+export async function sumarGasto(env, unidades, deSiembra = false) {
   if (!hayBaseDeDatos(env)) return null
   const dia = new Date().toISOString().slice(0, 10)
   try {
+    await asegurarColumnaSiembra(env)
+    const campo = deSiembra ? 'sembrado' : 'unidades'
     const fila = await env.DB.prepare(
-      `INSERT INTO gasto (dia, unidades) VALUES (?, ?)
-       ON CONFLICT (dia) DO UPDATE SET unidades = unidades + excluded.unidades
-       RETURNING unidades, avisado`,
+      `INSERT INTO gasto (dia, unidades, sembrado) VALUES (?, ?, ?)
+       ON CONFLICT (dia) DO UPDATE SET ${campo} = ${campo} + ?
+       RETURNING unidades, sembrado, avisado`,
     )
-      .bind(dia, unidades)
+      .bind(dia, deSiembra ? 0 : unidades, deSiembra ? unidades : 0, unidades)
       .first()
-    return fila ? { unidades: fila.unidades, avisado: Boolean(fila.avisado) } : null
+    return fila
+      ? {
+          unidades: fila.unidades,
+          sembrado: fila.sembrado ?? 0,
+          avisado: Boolean(fila.avisado),
+        }
+      : null
   } catch (err) {
     console.warn('[isitlate] no se pudo contar el gasto:', err.message)
     return null
@@ -134,12 +163,13 @@ export async function sumarGasto(env, unidades) {
  *
  * No baja de cero: más vale un contador prudente que uno en negativo.
  */
-export async function devolverGasto(env, unidades) {
+export async function devolverGasto(env, unidades, deSiembra = false) {
   if (!hayBaseDeDatos(env)) return
   const dia = new Date().toISOString().slice(0, 10)
+  const campo = deSiembra ? 'sembrado' : 'unidades'
   try {
     await env.DB.prepare(
-      'UPDATE gasto SET unidades = MAX(0, unidades - ?) WHERE dia = ?',
+      `UPDATE gasto SET ${campo} = MAX(0, ${campo} - ?) WHERE dia = ?`,
     )
       .bind(unidades, dia)
       .run()

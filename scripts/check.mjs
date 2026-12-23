@@ -1108,6 +1108,18 @@ comprobar('los vuelos ya medidos no se vuelven a pagar',
   /yaSembrados/.test(siembra) && /!hechos\.has/.test(siembra), 'se pagarían dos veces')
 comprobar('se puede ver la lista sin gastar historiales',
   /soloListar/.test(siembra), 'no se puede mirar antes de gastar')
+const servicio = leer('src/lib/flightService.js')
+comprobar('la siembra tiene su propio tope, aparte del tráfico',
+  /function topeSiembra/.test(servicio) && /PRESUPUESTO_SIEMBRA/.test(servicio),
+  'comparten tope')
+comprobar('y el tope del tráfico normal sigue en 150',
+  /const PRESUPUESTO_POR_DEFECTO = 150/.test(servicio), 'se ha tocado el tope del tráfico')
+comprobar('sembrar no puede dejar la web sin búsquedas',
+  /const llevamos = deSiembra \? enBase\.sembrado : enBase\.unidades/.test(servicio),
+  'la siembra consume el tope del tráfico')
+comprobar('lo que se bloquea se devuelve a su propia cuenta',
+  /devolverGasto\(env, coste, deSiembra\)/.test(servicio), 'el contador dejaría de medir')
+
 comprobar('si se acaba el presupuesto, para',
   /presupuesto\|budget/.test(siembra), 'seguiría intentándolo')
 comprobar('llegar antes de hora no cuenta como retraso negativo',
