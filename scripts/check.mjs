@@ -1107,6 +1107,9 @@ for (const [o, d, esperado] of [
 }
 comprobar('sin destino conocido no se siembra',
   esDelCorredor({ origen: 'VLC', destino: null }) === false, 'se sembraría a ciegas')
+comprobar('un vuelo sin historial tampoco se vuelve a pagar',
+  /SELECT vuelo FROM estadisticas'/.test(siembra) && /muestras: 0/.test(siembra),
+  'se pagaría en cada ejecución')
 comprobar('los vuelos ya medidos no se vuelven a pagar',
   /yaSembrados/.test(siembra) && /!hechos\.has/.test(siembra), 'se pagarían dos veces')
 comprobar('se puede ver la lista sin gastar historiales',

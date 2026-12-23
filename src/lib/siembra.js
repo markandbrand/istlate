@@ -205,10 +205,16 @@ export async function guardar(env, m) {
     .run()
 }
 
-/** Los que ya tienen datos: no se vuelven a pagar. */
+/**
+ * Los que ya se han mirado: no se vuelven a pagar.
+ *
+ * Incluye los que resultaron no tener historial aprovechable. Antes solo se
+ * apuntaban los que sí lo tenían, así que los otros volvían a costar 6
+ * unidades en cada ejecución, para nada.
+ */
 async function yaSembrados(env) {
   try {
-    const r = await env.DB.prepare('SELECT vuelo FROM estadisticas WHERE muestras > 0').all()
+    const r = await env.DB.prepare('SELECT vuelo FROM estadisticas').all()
     return new Set((r?.results ?? []).map((f) => f.vuelo))
   } catch {
     return new Set()
@@ -267,6 +273,9 @@ export async function sembrar(env, { aeropuertos = AEROPUERTOS, max = 10, soloLi
         await guardar(env, medido)
         sembrados.push(`${medido.vuelo}: ${medido.muestras} vuelos, ${medido.puntuales} puntuales`)
       } else {
+        // Se deja constancia con cero muestras: sin página (hace falta un
+        // mínimo) pero sin volver a pagarlo la próxima vez.
+        await guardar(env, { vuelo: v.vuelo, origen: v.origen, destino: v.destino, muestras: 0, puntuales: 0, sumaRetraso: 0 })
         sembrados.push(`${v.vuelo}: sin historial aprovechable`)
       }
     } catch (err) {
