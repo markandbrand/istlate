@@ -32,6 +32,12 @@ llenar las páginas de puntualidad. Gasta 6 unidades por vuelo.
 - `?listar=1` enseña qué vuelos hay sin pagar un solo historial. Mirar
   siempre la lista antes de gastar.
 - No se engancha al despliegue ni al tráfico. Solo a petición.
+- Tiene presupuesto propio: **150 unidades al día para el tráfico** y **650
+  para sembrar**, en dos cuentas separadas. Sembrar no puede dejar la web
+  sin búsquedas, y una tarde de visitas no puede frenar una siembra.
+
+El 23/12/2026 se sembró el corredor de Baleares: 68 vuelos publicados por
+unas 530 unidades. La llave se borró después. Lo normal es que no exista.
 
 ## 2. La web no miente nunca
 
