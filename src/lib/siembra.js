@@ -46,7 +46,7 @@ const instante = (t) => t?.utc?.replace(' ', 'T') ?? null
  * Es la forma barata de conseguir una lista REAL: inventarse números de
  * vuelo sale carísimo, porque cada fallo son 6 unidades tiradas.
  */
-export async function descubrir(env, iata, horas = 12) {
+export async function descubrir(env, iata, horas = 12, crudo = false) {
   const ahora = new Date()
   const hasta = new Date(ahora.getTime() + horas * 3600000)
   const marca = (d) => d.toISOString().slice(0, 16)
@@ -66,6 +66,9 @@ export async function descubrir(env, iata, horas = 12) {
   )
 
   const lista = datos?.departures ?? datos?.flights ?? (Array.isArray(datos) ? datos : [])
+  // Diagnóstico: el proveedor ha cambiado de forma más de una vez y el
+  // destino venía vacío. Devolver un vuelo tal cual ahorra adivinar.
+  if (crudo) return { crudo: lista[0] ?? datos }
   const vistos = new Map()
   for (const v of lista) {
     const numero = String(v?.number ?? '').replace(/\s+/g, '').toUpperCase()
@@ -151,13 +154,15 @@ async function yaSembrados(env) {
  * `soloListar` descubre los vuelos y NO paga ni un historial: sirve para ver
  * la lista antes de decidir gastar.
  */
-export async function sembrar(env, { aeropuertos = AEROPUERTOS, max = 10, soloListar = false } = {}) {
+export async function sembrar(env, { aeropuertos = AEROPUERTOS, max = 10, soloListar = false, crudo = false } = {}) {
   const descubiertos = []
   const errores = []
 
   for (const iata of aeropuertos) {
     try {
-      descubiertos.push(...(await descubrir(env, iata)))
+      const encontrado = await descubrir(env, iata, 12, crudo)
+      if (crudo) return encontrado
+      descubiertos.push(...encontrado)
     } catch (err) {
       errores.push(`${iata}: ${err.message}`)
     }

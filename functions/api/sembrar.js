@@ -36,6 +36,8 @@ export const onRequestGet = async ({ request, env }) => {
   if (dada !== esperada) return json({ error: 'Llave incorrecta.' }, 403)
 
   const soloListar = url.searchParams.get('listar') === '1'
+  // Enseña un vuelo tal y como lo manda el proveedor, para ver qué campos trae.
+  const crudo = url.searchParams.get('crudo') === '1'
   const max = Math.min(Number(url.searchParams.get('max') ?? 10) || 10, 25)
   const aeropuertos = (url.searchParams.get('aeropuertos') ?? '')
     .split(',')
@@ -47,6 +49,7 @@ export const onRequestGet = async ({ request, env }) => {
       aeropuertos: aeropuertos.length ? aeropuertos : AEROPUERTOS,
       max,
       soloListar,
+      crudo,
     })
     return json(resultado)
   } catch (err) {
