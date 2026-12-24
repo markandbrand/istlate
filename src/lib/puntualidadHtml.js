@@ -83,8 +83,27 @@ export function indicePuntualidadComoHtml(filas, copy, base, idioma = 'es') {
   </div></div>`
 }
 
-/** Datos estructurados: un conjunto de datos con su tamaño de muestra. */
+/**
+ * Datos estructurados: un conjunto de datos con su tamaño de muestra.
+ *
+ * El campo `license` lo pide Google y apunta al aviso legal, que es donde
+ * se dice en qué condiciones se pueden usar estas cifras. No se pone una
+ * licencia abierta de las de siempre (Creative Commons y parecidas) porque
+ * sería faltar a la verdad: las medias son nuestras, pero salen de
+ * historiales de un proveedor cuyas condiciones no permiten repartir sus
+ * datos en bruto. Un enlace a nuestras condiciones dice exactamente lo que
+ * hay, sin prometer de más.
+ */
 export function datosPuntualidad(r, url, idioma, copy) {
+  const origen = (() => {
+    try {
+      return new URL(url).origin
+    } catch {
+      return ''
+    }
+  })()
+  const legal = `${origen}${idioma === 'en' ? '/legal-notice' : '/aviso-legal'}`
+
   return JSON.stringify({
     '@context': 'https://schema.org',
     '@type': 'Dataset',
@@ -92,8 +111,11 @@ export function datosPuntualidad(r, url, idioma, copy) {
     description: copy.puntualidad.resumen(r),
     inLanguage: idioma,
     url,
+    license: legal,
+    // Se consulta gratis y sin registrarse. Es verdad, y Google lo pide.
+    isAccessibleForFree: true,
     dateModified: r.actualizado,
-    creator: { '@type': 'Organization', name: 'IsItLate?' },
+    creator: { '@type': 'Organization', name: 'IsItLate?', url: origen || undefined },
     variableMeasured: [
       { '@type': 'PropertyValue', name: 'on-time percentage', value: r.porcentajePuntual, unitText: 'PERCENT' },
       { '@type': 'PropertyValue', name: 'average delay', value: r.retrasoMedio, unitText: 'MIN' },

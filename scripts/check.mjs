@@ -1191,6 +1191,25 @@ comprobar('sin afiliado, la guía sigue diciendo que puede reclamar solo',
   /socio \? k\.tambienSolo : k\.puedesSolo/.test(leer('src/lib/guiaHtml.js')),
   'la información dependería de que cobremos')
 
+// Google pide un campo `license` en los conjuntos de datos, y el aviso
+// legal tiene que decir de verdad en qué condiciones se pueden usar estas
+// cifras: si no, el enlace apunta a una página que no responde.
+{
+  const r = { vuelo: 'XX1', muestras: 9, porcentajePuntual: 70, retrasoMedio: 12, actualizado: '2026-12-24' }
+  for (const [idioma, copia, esperado] of [['es', es, '/aviso-legal'], ['en', en, '/legal-notice']]) {
+    const d = JSON.parse(datosPuntualidad(r, `https://isitlate.app/x`, idioma, copia).replace(/\\u003c/g, '<'))
+    comprobar(`${idioma}: el conjunto de datos dice bajo qué condiciones se usa`,
+      d.license === `https://isitlate.app${esperado}`, `license: ${d.license}`)
+    comprobar(`${idioma}: y que se consulta gratis`, d.isAccessibleForFree === true, 'falta isAccessibleForFree')
+  }
+  for (const [idioma, copia] of [['es', es], ['en', en]]) {
+    const propiedad = copia.terms.sections.find((x) => /Propiedad intelectual|Intellectual property/i.test(x.h))
+    comprobar(`${idioma}: el aviso legal habla de las estadísticas de puntualidad`,
+      propiedad?.body.some((t) => /puntualidad|on-time/i.test(t)),
+      'el license apuntaría a una página que no dice nada de esto')
+  }
+}
+
 comprobar('el enlace va marcado como patrocinado, como exige la ley',
   /rel="noopener nofollow sponsored"/.test(guiaComoHtml(GUIAS_ES[0], es, '/guias')),
   'enlace de pago sin marcar')

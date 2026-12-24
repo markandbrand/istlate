@@ -171,6 +171,7 @@ export default {
         body: [
           'Los textos, el diseño y el código de esta web son de su titular. Los datos de vuelo pertenecen a su fuente.',
           'Puedes compartir los enlaces libremente, faltaría más: están hechos para eso.',
+        'Las estadísticas de puntualidad son cosa nuestra: las medimos vuelo a vuelo y el cálculo es propio. Puedes consultarlas y citarlas nombrando la fuente y enlazando a la página. Lo que no puedes es copiarlas en bloque para montar otro servicio, porque detrás hay historiales de un proveedor cuyas condiciones no nos dejan repartirlos.',
         ],
       },
       {

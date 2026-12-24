@@ -162,6 +162,7 @@ export default {
         body: [
           'The text, design and code of this site belong to its owner. Flight data belongs to its source.',
           'Share the links freely, of course: that is what they are for.',
+        'The on-time statistics are ours: we measure them flight by flight and the maths is our own. You may read them and quote them, naming the source and linking to the page. What you may not do is copy them wholesale to build another service, because behind them sit flight histories from a provider whose terms do not let us pass them on.',
         ],
       },
       {
