@@ -37,7 +37,22 @@ llenar las páginas de puntualidad. Gasta 6 unidades por vuelo.
   sin búsquedas, y una tarde de visitas no puede frenar una siembra.
 
 El 23/12/2026 se sembró el corredor de Baleares: 68 vuelos publicados por
-unas 530 unidades. La llave se borró después. Lo normal es que no exista.
+unas 530 unidades. La llave se borró después.
+
+Del 24 al 26/12/2026 se sembró Canarias en tres noches, parando cada una
+cuando saltaba el tope: Gran Canaria, Tenerife Norte y Sur, Lanzarote,
+Fuerteventura, La Palma, El Hierro y La Gomera. La web pasó de 68 a 182
+vuelos publicados y de 138 a 366 direcciones, por unas 1.300 unidades.
+
+Lo que decide qué se siembra y qué no: **las islas, porque ahí el avión no
+tiene alternativa**. Un Madrid-Barcelona cancelado se resuelve con el AVE;
+un Palma-Madrid te deja tirado. Las rutas peninsulares costarían lo mismo
+y no nos diferencian, así que quedan fuera, igual que una isla con el
+extranjero. Lo siguiente con sentido sería Alicante y Málaga con las islas.
+
+Y una cosa que no es evidente: los paneles de salidas cambian cada día, así
+que *siempre* aparecerán vuelos nuevos sin sembrar. «Terminado» quiere
+decir que el rendimiento ya no compensa, no que no quede nada.
 
 ## 2. La web no miente nunca
 
