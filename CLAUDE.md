@@ -28,7 +28,12 @@ llenar las páginas de puntualidad. Gasta 6 unidades por vuelo.
 - Solo funciona si existe la variable `CLAVE_SIEMBRA` en Cloudflare, y hay
   que mandarla en cada llamada. Sin ella contesta 503 y no hace nada.
 - **Esa llave no se escribe nunca en el código.** Se pone a mano en
-  Cloudflare y se borra cuando la siembra ya no hace falta.
+  Cloudflare. Desde el 28/12/2026 se queda puesta de forma permanente, por
+  decisión del dueño: son 40 caracteres aleatorios y lo peor que podría
+  pasar si alguien la adivinara son 650 unidades en un día. Así la
+  siguiente siembra no necesita ni tocar Cloudflare ni un despliegue.
+  Antes se borraba después de cada tanda, y eran dos despliegues de baile
+  cada vez.
 - `?listar=1` enseña qué vuelos hay sin pagar un solo historial. Mirar
   siempre la lista antes de gastar.
 - No se engancha al despliegue ni al tráfico. Solo a petición.
