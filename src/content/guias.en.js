@@ -392,4 +392,182 @@ export const GUIAS = [
       },
     ],
   },
+
+  {
+    slug: 'lost-luggage',
+    titulo: 'Your bag never came out: what to do and what you are owed',
+    breve: 'Lost, damaged or delayed. What to do before you leave the airport, and how far the airline has to answer.',
+    resumen:
+      'If your bag does not turn up, what you do in the first twenty minutes decides whether you get paid. Here is the form you must fill in without leaving the airport, the real deadlines, and how far the airline is liable.',
+    actualizado: '28/12/2026',
+    secciones: [
+      {
+        h: 'First, and before you leave the airport',
+        body: [
+          'There is a form called a PIR, a property irregularity report. You ask for it at the airline desk in the baggage hall itself, and it is the only thing that proves your bag did not arrive.',
+          'If you leave the airport without one, the airline can claim the bag came through fine and the problem happened later. Fighting that afterwards is an uphill battle.',
+          'Keep your boarding pass and the barcoded baggage sticker too. Those are the two things they always ask for.',
+        ],
+      },
+      {
+        h: 'Delayed bag: buy the essentials and keep the receipts',
+        body: [
+          'While they have not returned it, you can buy what you need to get by and bill the airline: underwear, toiletries, a shirt.',
+          'The key word is reasonable. Nobody is going to pay for a designer coat because your bag was a day late, but the basics so you are not stranded, yes.',
+          'Pay by card where you can and keep every receipt. No receipt, no refund.',
+        ],
+      },
+      {
+        h: 'When it counts as properly lost',
+        body: [
+          'After 21 days without turning up, baggage goes from delayed to lost. At that point you are no longer claiming what you spent during those days: you are claiming the value of the bag and what was inside it.',
+          'So it helps to have any receipts for what was in there, especially if you were carrying something expensive.',
+        ],
+      },
+      {
+        h: 'The deadlines, which are short and unforgiving',
+        list: [
+          'Damaged bag: 7 days from when they hand it to you.',
+          'Delayed bag: 21 days from when they return it.',
+          'Lost bag: 21 days from when it should have arrived.',
+          'And in every case, two years at most to take it to court.',
+        ],
+        body: [
+          'These come from the Montreal Convention and apply almost worldwide, not just in Europe. Once they pass, the airline has no obligation to answer you.',
+        ],
+      },
+      {
+        h: 'How much they are liable for',
+        body: [
+          'The cap sits at around 1,700 euros per passenger, and it is a maximum, not a figure they will hand you. They pay what you can prove you lost, not what you say.',
+          'If you were carrying something valuable there is a thing called a special declaration of interest, made at check-in for an extra fee. Almost nobody uses it, but it is the only way to be covered above that cap.',
+        ],
+      },
+      {
+        h: 'What this is NOT',
+        body: [
+          'Watch out for a very common mix-up: money for a lost bag and compensation for a delayed or cancelled flight are different things, under different rules, claimed separately.',
+          'If both happened on the same trip, you can ask for both. One is not deducted from the other.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'missed-connection',
+    reclamacion: true,
+    titulo: 'You missed your connection: when you are owed money and when you are not',
+    breve: 'It all hangs on whether both flights were on the same booking. The difference is hundreds of euros.',
+    resumen:
+      'Missing a connection because the first flight was late can entitle you to compensation, but only if both flights were on one ticket. Here is how to tell, and what you can ask for.',
+    actualizado: '28/12/2026',
+    secciones: [
+      {
+        h: 'The question that decides everything',
+        body: [
+          'Look at your booking. If both flights share the same reference, that six-character code, they are on one booking and the airline answers for the whole journey.',
+          'If you bought the flights separately, even on the same day with the same airline, they are legally two different trips. And there is nothing to claim: the second airline did its job, you were the one who turned up late.',
+          'It is harsh, but that is how it works, and it is worth knowing before you book rather than after.',
+        ],
+      },
+      {
+        h: 'If they were on one booking',
+        body: [
+          'Then what counts is not how late the first flight was, but what time you finally reach your final destination.',
+          'If you arrive three hours or more behind schedule, EU rules usually give you a right to compensation, even if the flight that went wrong was only twenty minutes late. What matters is the outcome.',
+          'The amount goes by the total distance of the journey, not by the leg that failed.',
+        ],
+      },
+      {
+        h: 'What the airline has to do for you',
+        list: [
+          'Put you on the next available flight to your destination, at no extra cost.',
+          'Feed you while you wait.',
+          'Pay for a hotel and transfers if you have to stay the night.',
+          'Or refund the whole ticket if getting there is no longer any use to you.',
+        ],
+        body: [
+          'You are owed this whenever the booking was a single one, even when there is no compensation because the cause was extraordinary.',
+        ],
+      },
+      {
+        h: 'When you are not owed compensation',
+        body: [
+          'If the delay came from a storm, an air traffic control strike or airspace closing, there is no compensation. You still have the right to be rerouted and looked after.',
+          'Nor is there any if you missed check-in for the first flight yourself: there the one who failed was you.',
+        ],
+      },
+      {
+        h: 'If it is close, get the reason in writing',
+        body: [
+          'At the desk, ask them to give you the reason for the delay in writing or by email. Airlines change their version over time, and that paper is what holds a claim together.',
+          'Photograph the boards with the real times. It sounds excessive until you need it.',
+        ],
+      },
+      {
+        h: 'One tip for next time',
+        body: [
+          'When you build a trip with a connection yourself, leave at least three hours between flights if you change airport or terminal, and never less than two.',
+          'And if you can, buy both legs on one booking even if it costs a few euros more. Those euros are exactly the insurance that somebody answers when something goes wrong.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'right-to-care',
+    titulo: 'Stuck at the airport: the meals and the hotel are on them',
+    breve: 'Even when there is no compensation. This is owed during storms and strikes too, and almost nobody asks for it.',
+    resumen:
+      'The right to be fed and put up in a hotel does not depend on whose fault the delay was. It is the one thing you are always owed, and the one thing least often claimed.',
+    actualizado: '28/12/2026',
+    secciones: [
+      {
+        h: 'This is not compensation, and that matters',
+        body: [
+          'People mix up two things. One is compensation, that 250, 400 or 600 euros, which is only paid when the airline was at fault. The other is the right to care: food, drink and a hotel while you wait.',
+          'The second is owed whatever happens. In a storm, in an air traffic control strike, with the airport closed by fog. No excuse covers it.',
+          'It is the most forgotten right of all, and airlines rarely offer it: you have to ask.',
+        ],
+      },
+      {
+        h: 'How long you have to wait first',
+        list: [
+          'Two hours, on flights up to 1,500 km.',
+          'Three hours, within Europe on longer flights, and elsewhere up to 3,500 km.',
+          'Four hours, on the longest flights.',
+        ],
+        body: [
+          'Past that you are entitled to food and drink in a reasonable amount for how long you have been waiting, and to make two calls or send two emails.',
+        ],
+      },
+      {
+        h: 'If the wait runs overnight',
+        body: [
+          'If departure slips to the next day, you are owed a hotel and the transfers to and from the airport. Not just any room you find yourself: they have to provide it.',
+          'And here is what almost nobody knows: this has no limit in days or in money. During the Icelandic volcano crisis passengers were put up for a week and the European courts said the airline had to pay all the same.',
+        ],
+      },
+      {
+        h: 'If they give you nothing, pay and keep the receipts',
+        body: [
+          'On a day of chaos the desk will usually be swamped and nobody will hand you a voucher. Do not go without dinner waiting for someone to show up.',
+          'Pay yourself, keep every receipt and claim afterwards. The word that decides whether you get it back is reasonable: a normal dinner yes, an expensive bottle of wine no.',
+          'Same with the hotel: find something ordinary near the airport, not the nice one downtown.',
+        ],
+      },
+      {
+        h: 'What is NOT covered',
+        body: [
+          'It does not cover what you lose by arriving late: the hotel you had already paid for at the other end, the concert, the day of work. This rule does not reach that far.',
+          'Nor does it apply if the delay is shorter than the thresholds above, however uncomfortable it is.',
+        ],
+      },
+      {
+        h: 'How to ask without an argument',
+        body: [
+          'At the desk, ask straight out for meal vouchers. That is the term they use and they understand it immediately.',
+          'If they say no, ask them to put that in writing. That sentence changes a lot of conversations, and if they still refuse, you have the proof to claim later.',
+        ],
+      },
+    ],
+  },
 ]

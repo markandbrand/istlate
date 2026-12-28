@@ -419,4 +419,182 @@ export const GUIAS = [
       },
     ],
   },
+
+  {
+    slug: 'equipaje-perdido',
+    titulo: 'Tu maleta no ha salido en la cinta: qué hacer y qué te deben',
+    breve: 'Perdida, rota o con retraso. Lo que hay que hacer antes de salir del aeropuerto y hasta cuánto responde la aerolínea.',
+    resumen:
+      'Si tu maleta no aparece, lo que hagas en los primeros veinte minutos decide si cobras o no. Te contamos el parte que hay que rellenar sin salir del aeropuerto, los plazos reales y hasta dónde responde la aerolínea.',
+    actualizado: '28/12/2026',
+    secciones: [
+      {
+        h: 'Lo primero, y antes de salir del aeropuerto',
+        body: [
+          'Hay un papel que se llama PIR, parte de irregularidad de equipaje. Se pide en el mostrador de la compañía que hay en la misma sala de recogida, y es lo único que demuestra que tu maleta no llegó.',
+          'Si sales del aeropuerto sin él, la aerolínea puede decir que la maleta salió bien y que el problema vino después. Pelearlo luego es muy cuesta arriba.',
+          'Guarda también la tarjeta de embarque y la pegatina con el código de barras del equipaje. Son las dos cosas que te van a pedir siempre.',
+        ],
+      },
+      {
+        h: 'Maleta retrasada: compra lo imprescindible y guarda los tickets',
+        body: [
+          'Mientras no te la devuelven, puedes comprar lo necesario para salir del paso y pasarle la cuenta a la aerolínea: ropa interior, algo de aseo, una camiseta.',
+          'La palabra clave es razonable. Nadie te va a pagar un abrigo de marca porque te hayan perdido la maleta un día, pero sí lo básico para no estar tirado.',
+          'Paga con tarjeta siempre que puedas y guarda todos los tickets. Sin justificante no hay reembolso.',
+        ],
+      },
+      {
+        h: 'Cuándo se considera perdida de verdad',
+        body: [
+          'A los 21 días sin aparecer, el equipaje pasa de retrasado a perdido. Ahí ya no se reclama lo que gastaste esos días: se reclama el valor de la maleta y de lo que llevaba dentro.',
+          'Por eso conviene tener a mano cualquier factura de lo que iba dentro, sobre todo si llevabas algo caro.',
+        ],
+      },
+      {
+        h: 'Los plazos, que son cortos y no perdonan',
+        list: [
+          'Maleta dañada: 7 días desde que te la entregan.',
+          'Maleta con retraso: 21 días desde que te la devuelven.',
+          'Maleta perdida: 21 días desde que debería haber llegado.',
+          'Y en todos los casos, dos años como máximo para ir a juicio.',
+        ],
+        body: [
+          'Son plazos del Convenio de Montreal y se aplican casi en todo el mundo, no solo en Europa. Pasados, la aerolínea no tiene obligación de contestarte.',
+        ],
+      },
+      {
+        h: 'Hasta cuánto responden',
+        body: [
+          'El tope está alrededor de los 1.700 euros por pasajero, y es un máximo, no una cifra que te vayan a dar. Se paga lo que demuestres que perdiste, no lo que digas.',
+          'Si llevabas algo de mucho valor hay una figura llamada declaración especial de interés, que se hace al facturar y pagando un extra. Casi nadie la usa, pero es la única forma de cubrir por encima de ese tope.',
+        ],
+      },
+      {
+        h: 'Lo que esto NO es',
+        body: [
+          'Ojo con una confusión muy común: el dinero por maleta perdida y la compensación por vuelo retrasado o cancelado son cosas distintas, de normas distintas, y se reclaman por separado.',
+          'Si te pasaron las dos cosas en el mismo viaje, puedes pedir las dos. No se descuenta una de la otra.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'perder-conexion',
+    reclamacion: true,
+    titulo: 'Has perdido la conexión: cuándo te deben dinero y cuándo no',
+    breve: 'Todo depende de si los dos vuelos iban en la misma reserva. La diferencia son cientos de euros.',
+    resumen:
+      'Perder un enlace por culpa del primer vuelo puede dar derecho a compensación, pero solo si los dos vuelos iban en el mismo billete. Te explicamos cómo saberlo y qué puedes pedir.',
+    actualizado: '28/12/2026',
+    secciones: [
+      {
+        h: 'La pregunta que lo decide todo',
+        body: [
+          'Mira tu reserva. Si los dos vuelos tienen el mismo localizador, ese código de seis letras y números, van en la misma reserva y la aerolínea responde del viaje entero.',
+          'Si compraste los vuelos por separado, aunque fuera el mismo día y la misma compañía, legalmente son dos viajes distintos. Y ahí no hay nada que reclamar: la segunda aerolínea cumplió, saliste tú tarde.',
+          'Es duro, pero es así, y conviene saberlo antes de comprar, no después.',
+        ],
+      },
+      {
+        h: 'Si iban en la misma reserva',
+        body: [
+          'Entonces lo que cuenta no es el retraso del primer vuelo, sino a qué hora acabas llegando a tu destino final.',
+          'Si llegas tres horas o más tarde de lo previsto, el reglamento europeo suele dar derecho a compensación, aunque el vuelo que se retrasó fuera solo veinte minutos. Lo que importa es el resultado.',
+          'La cantidad va por distancia total del viaje, no por el tramo que falló.',
+        ],
+      },
+      {
+        h: 'Lo que la aerolínea tiene que hacer contigo',
+        list: [
+          'Sentarte en el siguiente vuelo disponible hasta tu destino, sin cobrarte nada.',
+          'Darte de comer mientras esperas.',
+          'Pagarte el hotel y el transporte si tienes que dormir allí.',
+          'O devolverte el billete entero si ya no te sirve de nada llegar.',
+        ],
+        body: [
+          'Esto te lo deben siempre que la reserva fuera única, incluso cuando no hay compensación porque la causa fue extraordinaria.',
+        ],
+      },
+      {
+        h: 'Cuándo no te deben la compensación',
+        body: [
+          'Si el retraso vino de un temporal, de una huelga de controladores o del cierre del espacio aéreo, no hay compensación. Sí sigue habiendo derecho a que te recoloquen y te atiendan.',
+          'Tampoco la hay si llegaste tarde a la facturación del primer vuelo por tu cuenta: ahí el que falló fuiste tú.',
+        ],
+      },
+      {
+        h: 'Si te lo estás jugando, pide que te lo pongan por escrito',
+        body: [
+          'En el mostrador, pide que te den el motivo del retraso por escrito o en un correo. Las aerolíneas cambian la versión con el tiempo, y ese papel es lo que sostiene la reclamación.',
+          'Haz fotos de los paneles con las horas reales. Suena exagerado hasta que lo necesitas.',
+        ],
+      },
+      {
+        h: 'Un consejo para la próxima',
+        body: [
+          'Cuando montes un viaje con escala por tu cuenta, deja al menos tres horas entre vuelos si cambias de aeropuerto o de terminal, y nunca menos de dos.',
+          'Y si puedes, compra los dos tramos en la misma reserva aunque salga unos euros más caro. Esos euros son exactamente el seguro de que alguien responda si algo falla.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'derecho-atencion',
+    titulo: 'Esperando en el aeropuerto: la comida y el hotel te los deben',
+    breve: 'Aunque no haya compensación. Esto se cobra incluso con temporal o huelga, y casi nadie lo pide.',
+    resumen:
+      'El derecho a que te den de comer y te paguen el hotel no depende de quién tuviera la culpa del retraso. Es lo único que te deben siempre, y es justo lo que menos se reclama.',
+    actualizado: '28/12/2026',
+    secciones: [
+      {
+        h: 'Esto es distinto de la compensación, y es importante',
+        body: [
+          'Hay dos cosas que la gente mezcla. Una es la compensación, ese dinero de 250, 400 o 600 euros, que solo se paga si la culpa fue de la aerolínea. La otra es el derecho a atención: comida, bebida y hotel mientras esperas.',
+          'La segunda te la deben pase lo que pase. Con temporal, con huelga de controladores, con el aeropuerto cerrado por niebla. No hay excusa que valga.',
+          'Es el derecho más olvidado de todos, y la aerolínea no suele ofrecerlo: hay que pedirlo.',
+        ],
+      },
+      {
+        h: 'A partir de cuánto esperar',
+        list: [
+          'Dos horas, en vuelos de hasta 1.500 km.',
+          'Tres horas, dentro de Europa en vuelos más largos, y en el resto hasta 3.500 km.',
+          'Cuatro horas, en los vuelos más largos.',
+        ],
+        body: [
+          'A partir de ahí tienes derecho a comida y bebida en cantidad razonable para el tiempo que llevas esperando, y a hacer dos llamadas o mandar dos correos.',
+        ],
+      },
+      {
+        h: 'Si la espera pasa de la noche',
+        body: [
+          'Si la salida se va al día siguiente, te deben hotel y los traslados del aeropuerto al hotel y vuelta. No una habitación cualquiera que tú te busques: te la tienen que dar ellos.',
+          'Y aquí viene lo que casi nadie sabe: esto no tiene límite de días ni de dinero. En la crisis del volcán islandés hubo pasajeros alojados una semana y la justicia europea dijo que la aerolínea tenía que pagarlo igual.',
+        ],
+      },
+      {
+        h: 'Si no te dan nada, paga tú y guarda los tickets',
+        body: [
+          'Lo normal es que en un día de caos el mostrador esté desbordado y no te den ni un vale. No te quedes sin cenar esperando a que aparezca alguien.',
+          'Paga tú, guarda todos los recibos y reclama después. La palabra que decide si te lo devuelven es razonable: una cena normal sí, una botella de vino caro no.',
+          'Con el hotel igual: busca algo normal cerca del aeropuerto, no el hotel bueno del centro.',
+        ],
+      },
+      {
+        h: 'Lo que NO entra',
+        body: [
+          'No entran los gastos de lo que te pierdes por llegar tarde: el hotel que ya tenías pagado en destino, el concierto, el día de trabajo. Eso no lo cubre esta norma.',
+          'Tampoco entra si el retraso es menor que los límites de arriba, por incómodo que sea.',
+        ],
+      },
+      {
+        h: 'Cómo pedirlo sin discutir',
+        body: [
+          'En el mostrador, pide directamente los vales de comida. Esa es la palabra que usan ellos y la entienden a la primera.',
+          'Si te dicen que no, pide que te lo digan por escrito. Esa frase cambia muchas conversaciones, y si aun así se niegan, tienes la prueba para reclamar después.',
+        ],
+      },
+    ],
+  },
 ]

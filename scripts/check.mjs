@@ -1170,6 +1170,28 @@ for (const f of ['src/lib/flightService.js', 'src/lib/servirPuntualidad.js']) {
 }
 
 // ---------------------------------------------------------------------------
+bloque('El botón de las páginas de puntualidad lleva a algún sitio')
+
+{
+  const app = leer('src/App.jsx')
+  // El camino entero del invento: Google indexa la página de estadísticas,
+  // la persona pulsa "ver mi vuelo ahora" y llega al buscador CON el número
+  // puesto. Si la caja sale vacía, hay que escribirlo otra vez y se pierde.
+  comprobar('la portada recoge el código de la dirección',
+    /useState\(codigoDeLaDireccion\)/.test(app), 'el botón dejaría la caja vacía')
+  comprobar('y solo acepta algo con forma de vuelo',
+    /\^\[A-Z0-9\]\{2,3\}\\d\{1,4\}\$/.test(app), 'metería cualquier cosa en la caja')
+
+  // Pero NO puede buscar solo: Google tiene casi cien de estas direcciones
+  // rastreadas, y una búsqueda automática sería dinero en cada pasada.
+  comprobar('pero no lanza la búsqueda sola, que costaría dinero en cada rastreo',
+    !/codigoDeLaDireccion[\s\S]{0,400}buscar\(/.test(app), 'buscaría sola al cargar')
+
+  // Y el botón tiene que seguir apuntando ahí, o lo de arriba no sirve.
+  comprobar('el botón de la página de puntualidad apunta al buscador',
+    leer('src/lib/puntualidadHtml.js').includes('href="/?code='), 'botón sin destino')
+}
+
 bloque('Las clasificaciones no señalan a nadie sin datos suficientes')
 
 {
@@ -1254,9 +1276,17 @@ bloque('Cada página dice cuál es su gemela en el otro idioma')
 
 bloque('El enlace de reclamación solo donde de verdad puede haber dinero')
 
+// Las guías cuyo asunto ES el dinero que te deben por la incidencia.
+//
+// Fuera quedan tres, y cada una por un motivo distinto:
+// - la hora de llegar al aeropuerto: si pierdes el vuelo la culpa es tuya;
+// - el equipaje perdido: se reclama por otra vía, el Convenio de Montreal,
+//   y el enlace que tenemos es para compensaciones de vuelo;
+// - el derecho a atención: ahí se habla de comida y hotel, no de dinero
+//   que te deban por la incidencia.
 const CON_DINERO = {
-  es: ['vuelo-cancelado', 'vuelo-retrasado', 'huelga-aerolinea', 'overbooking'],
-  en: ['cancelled-flight', 'delayed-flight', 'airline-strike', 'denied-boarding'],
+  es: ['vuelo-cancelado', 'vuelo-retrasado', 'huelga-aerolinea', 'overbooking', 'perder-conexion'],
+  en: ['cancelled-flight', 'delayed-flight', 'airline-strike', 'denied-boarding', 'missed-connection'],
 }
 for (const [idioma, guias, copia] of [['es', GUIAS_ES, es], ['en', GUIAS_EN, en]]) {
   for (const g of guias) {

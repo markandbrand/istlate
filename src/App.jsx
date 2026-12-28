@@ -37,6 +37,14 @@ import { fijarCanonical } from './lib/canonical.js'
 const GUIAS_BASE = { '/guias': 'es', '/guides': 'en' }
 /** Páginas de puntualidad, con la misma forma: índice y ficha por vuelo. */
 const PUNTUALIDAD_BASE = { '/puntualidad': 'es', '/punctuality': 'en' }
+/** El código que venga en ?code=, limpio, o cadena vacía. */
+function codigoDeLaDireccion() {
+  if (typeof window === 'undefined') return ''
+  const bruto = new URLSearchParams(window.location.search).get('code') ?? ''
+  const limpio = bruto.replace(/\s+/g, '').toUpperCase()
+  return /^[A-Z0-9]{2,3}\d{1,4}$/.test(limpio) ? limpio : ''
+}
+
 const CLASIFICACION_BASE = { '/clasificacion': 'es', '/rankings': 'en' }
 
 function clasificacionDeLaRuta(ruta) {
@@ -72,7 +80,18 @@ const RUTAS_LEGALES = {
 
 export default function App() {
   const { locale, setLocale, fixtures, demoCode } = useI18n()
-  const [query, setQuery] = useState('')
+  // El buscador arranca con el código que venga en la dirección.
+  //
+  // De ahí salen los botones «Ver el UX4014 ahora» de las páginas de
+  // puntualidad, que es el camino entero del invento: Google indexa la
+  // página de estadísticas y desde ahí se llega al buscador. Hasta ahora
+  // ese botón dejaba la caja VACÍA y había que escribir el número otra vez.
+  //
+  // Se rellena, pero NO se busca solo, y es a propósito: Google ya tiene
+  // casi cien de estas direcciones rastreadas, y cada búsqueda automática
+  // sería dinero gastado cada vez que pasa un robot. La persona le da al
+  // botón; el robot no le da a nada y no cuesta nada.
+  const [query, setQuery] = useState(codigoDeLaDireccion)
   const [flight, setFlight] = useState(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState(null)
