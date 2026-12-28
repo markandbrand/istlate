@@ -70,6 +70,12 @@ export async function servirPuntualidad({ request, env, params }, idioma = 'es')
   try {
     const code = params?.code ? codigoLimpio(params.code) : null
 
+    // El par de idiomas: la misma página con el otro prefijo. Sin esto
+    // Google ve dos páginas casi iguales (las cifras y los códigos son los
+    // mismos) y se queda con una sola.
+    const par = (cola = '') =>
+      sitio ? { es: `${sitio}/puntualidad${cola}`, en: `${sitio}/punctuality${cola}` } : null
+
     if (!code) {
       const filas = await vuelosPublicables(env)
       const c = copy.puntualidad
@@ -79,6 +85,7 @@ export async function servirPuntualidad({ request, env, params }, idioma = 'es')
             titulo: escaparTexto(`${c.indiceTitulo} | IsItLate?`),
             descripcion: escaparTexto(c.indiceTexto),
             canonical: sitio ? `${sitio}${base}` : null,
+            alternas: par(),
           }),
           indicePuntualidadComoHtml(filas, copy, base, idioma),
           { tipo: 'indice', idioma, filas },
@@ -102,6 +109,7 @@ export async function servirPuntualidad({ request, env, params }, idioma = 'es')
           titulo: escaparTexto(`${c.titulo(r.vuelo, r.ruta)} | IsItLate?`),
           descripcion: escaparTexto(c.resumen(r)),
           canonical: sitio ? url : null,
+          alternas: par(`/${r.vuelo}`),
         }),
         puntualidadComoHtml(r, copy, base, idioma),
         { tipo: 'vuelo', idioma, resumen: r },

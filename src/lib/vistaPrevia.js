@@ -67,7 +67,7 @@ export function vistaPrevia(fila, idioma = 'es') {
  * esto todas tendrían el título de la portada. Para un buscador eso significa
  * que todas las páginas parecen la misma.
  */
-export function reescribirMeta(html, { titulo, descripcion, canonical } = {}) {
+export function reescribirMeta(html, { titulo, descripcion, canonical, alternas } = {}) {
   let salida = html
   if (titulo) {
     salida = salida
@@ -85,6 +85,20 @@ export function reescribirMeta(html, { titulo, descripcion, canonical } = {}) {
     salida = salida
       .replace(/(<link\s+rel="canonical"\s+href=")[^"]*(")/i, `$1${canonical}$2`)
       .replace(/(<meta\s+property="og:url"\s+content=")[^"]*(")/i, `$1${canonical}$2`)
+  }
+  // Decirle a Google que la versión en español y la inglesa son la misma
+  // página en dos idiomas. Sin esto las ve como contenido casi duplicado
+  // —en una página de puntualidad casi todo son cifras y códigos iguales—
+  // y se queda con una sola, que es justo lo que estaba pasando.
+  if (alternas?.es && alternas?.en) {
+    const etiquetas = [
+      `<link rel="alternate" hreflang="es" href="${alternas.es}" />`,
+      `<link rel="alternate" hreflang="en" href="${alternas.en}" />`,
+      // Para quien no hable ninguno de los dos, la española: el público
+      // principal es España y Latinoamérica.
+      `<link rel="alternate" hreflang="x-default" href="${alternas.es}" />`,
+    ].join('\n    ')
+    salida = salida.replace('</head>', `  ${etiquetas}\n  </head>`)
   }
   return salida
 }

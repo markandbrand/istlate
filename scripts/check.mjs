@@ -1168,6 +1168,35 @@ for (const f of ['src/lib/flightService.js', 'src/lib/servirPuntualidad.js']) {
 }
 
 // ---------------------------------------------------------------------------
+bloque('Cada página dice cuál es su gemela en el otro idioma')
+
+// Sin esto Google ve dos páginas casi iguales —en una de puntualidad casi
+// todo son cifras y códigos idénticos— y se queda con una sola. El sitemap
+// ya lo decía; el HTML no, y es la señal que más peso tiene.
+{
+  const conPar = reescribirMeta('<html><head><title>x</title></head></html>', {
+    alternas: { es: 'https://isitlate.app/puntualidad/IB1', en: 'https://isitlate.app/punctuality/IB1' },
+  })
+  comprobar('la versión española se declara',
+    conPar.includes('hreflang="es" href="https://isitlate.app/puntualidad/IB1"'), 'falta el es')
+  comprobar('la inglesa también',
+    conPar.includes('hreflang="en" href="https://isitlate.app/punctuality/IB1"'), 'falta el en')
+  comprobar('y quien no hable ninguno va al español',
+    conPar.includes('hreflang="x-default" href="https://isitlate.app/puntualidad/IB1"'), 'falta x-default')
+
+  const sinPar = reescribirMeta('<html><head><title>x</title></head></html>', { titulo: 'x' })
+  comprobar('sin pareja no se inventa ninguna', !sinPar.includes('hreflang'), 'hreflang fantasma')
+
+  // Los dos servidores tienen que pedirlo, o lo de arriba no sirve de nada.
+  comprobar('las páginas de puntualidad lo piden',
+    /alternas: par\(/.test(leer('src/lib/servirPuntualidad.js')), 'no se emparejan')
+  comprobar('las guías también',
+    /alternas: /.test(leer('src/lib/servirGuia.js')), 'no se emparejan')
+  comprobar('y el sitemap de vuelos empareja hasta las portadas',
+    (leer('functions/sitemap-vuelos.js').match(/hreflang="en"/g) ?? []).length >= 3,
+    'las portadas quedaron sueltas')
+}
+
 bloque('El enlace de reclamación solo donde de verdad puede haber dinero')
 
 const CON_DINERO = {

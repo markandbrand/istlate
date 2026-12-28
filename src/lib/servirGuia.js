@@ -65,6 +65,18 @@ export async function servirGuia({ request, env, params }, idioma = 'es') {
     const sitio = String(env?.SITE_URL ?? '').replace(/\/$/, '')
     const slug = params?.slug ? String(params.slug).replace(/\/$/, '') : null
 
+    // El par de idiomas. Las guías se emparejan por su POSICIÓN en los dos
+    // archivos, igual que en el sitemap: la primera en español es la
+    // primera en inglés, aunque la dirección no se parezca. Por eso los dos
+    // archivos van en el mismo orden y hay comprobación que lo vigila.
+    const par = (i) =>
+      sitio
+        ? {
+            es: `${sitio}/guias${i >= 0 ? `/${GUIAS_ES[i].slug}` : ''}`,
+            en: `${sitio}/guides${i >= 0 ? `/${GUIAS_EN[i].slug}` : ''}`,
+          }
+        : null
+
     if (!slug) {
       const i = INDICE[idioma] ?? INDICE.es
       return pagina(
@@ -73,13 +85,15 @@ export async function servirGuia({ request, env, params }, idioma = 'es') {
             titulo: escaparTexto(i.titulo),
             descripcion: escaparTexto(i.descripcion),
             canonical: sitio ? `${sitio}${base}` : null,
+            alternas: par(-1),
           }),
           indiceComoHtml(guias, copy, base, idioma),
         ),
       )
     }
 
-    const guia = guias.find((g) => g.slug === slug)
+    const posicion = guias.findIndex((g) => g.slug === slug)
+    const guia = posicion >= 0 ? guias[posicion] : null
     // Una dirección inventada devuelve la página tal cual: la aplicación ya
     // enseña el índice, y no conviene darle a Google un título falso.
     if (!guia) return pagina(html)
@@ -91,6 +105,7 @@ export async function servirGuia({ request, env, params }, idioma = 'es') {
           titulo: escaparTexto(`${guia.titulo} | IsItLate?`),
           descripcion: escaparTexto(guia.resumen),
           canonical: sitio ? url : null,
+          alternas: GUIAS_EN[posicion] ? par(posicion) : null,
         }),
         guiaComoHtml(guia, copy, base, idioma),
         datosEstructurados(guia, url, lang),

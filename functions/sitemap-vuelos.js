@@ -45,11 +45,15 @@ export const onRequestGet = async ({ env }) => {
         xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>${sitio}/puntualidad</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="${sitio}/puntualidad" />
+    <xhtml:link rel="alternate" hreflang="en" href="${sitio}/punctuality" />
     <changefreq>daily</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>${sitio}/punctuality</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="${sitio}/puntualidad" />
+    <xhtml:link rel="alternate" hreflang="en" href="${sitio}/punctuality" />
     <changefreq>daily</changefreq>
     <priority>0.7</priority>
   </url>

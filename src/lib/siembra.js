@@ -26,7 +26,8 @@ const PUNTUAL_MIN = 15
 const DIAS = 7
 
 /**
- * Las islas. Un vuelo nos interesa si toca una de ellas.
+ * Las islas viven en src/data/islas.js porque las comparten la siembra y
+ * las clasificaciones públicas.
  *
  * POR QUÉ LAS ISLAS Y NO TODO: ahí el avión no tiene alternativa. Si se
  * cancela un Madrid–Barcelona coges el AVE y no pasa nada; si se cancela un
@@ -35,12 +36,8 @@ const DIAS = 7
  * que se reclaman. Las rutas peninsulares con tren rápido no nos
  * diferencian en nada y nos costarían lo mismo.
  */
-export const BALEARES = new Set(['PMI', 'IBZ', 'MAH'])
-
-/** Canarias. Mismo motivo, y encima con más temporal en invierno. */
-export const CANARIAS = new Set(['LPA', 'TFN', 'TFS', 'ACE', 'FUE', 'SPC', 'VDE', 'GMZ'])
-
-const esIsla = (iata) => BALEARES.has(iata) || CANARIAS.has(iata)
+export { BALEARES, CANARIAS } from '../data/islas.js'
+import { esIsla } from '../data/islas.js'
 
 /** Aeropuertos peninsulares con tráfico real hacia las islas. */
 export const PENINSULA = new Set([
