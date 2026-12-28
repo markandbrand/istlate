@@ -55,6 +55,16 @@ un Palma-Madrid te deja tirado. Las rutas peninsulares costarían lo mismo
 y no nos diferencian, así que quedan fuera, igual que una isla con el
 extranjero. Lo siguiente con sentido sería Alicante y Málaga con las islas.
 
+El 28/12/2026 se cerró el corredor: Alicante y Málaga (solo 9 vuelos a
+islas: en invierno casi no vuelan allí) y Madrid y Barcelona hacia las
+islas (82). Unas 550 unidades. Pero el rendimiento fue flojo: de 91 vuelos
+sembrados solo se publicaron 15. La razón es que un panel de salidas de
+isla está lleno de vuelos diarios, y desde Madrid o Barcelona hay muchas
+rutas de tres días por semana, que en siete días no juntan las cinco
+llegadas que pedimos. Los otros 76 quedan guardados y se publican solos
+cuando acumulen. Conclusión para la próxima: **descubrir desde la isla
+rinde mucho más que desde la península**.
+
 Y una cosa que no es evidente: los paneles de salidas cambian cada día, así
 que *siempre* aparecerán vuelos nuevos sin sembrar. «Terminado» quiere
 decir que el rendimiento ya no compensa, no que no quede nada.
