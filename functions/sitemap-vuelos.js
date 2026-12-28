@@ -11,15 +11,40 @@
  * acepta cualquier dirección mientras el tipo de contenido sea el correcto.
  */
 import { vuelosPublicables } from '../src/lib/servirPuntualidad.js'
+import { clasificacionesPublicables } from '../src/lib/servirRanking.js'
 
 export const onRequestGet = async ({ env }) => {
   const sitio = String(env?.SITE_URL ?? 'https://isitlate.app').replace(/\/$/, '')
   let filas = []
+  // Solo las clasificaciones que hoy tienen datos para publicarse. Si una
+  // no los tiene, se sirve con noindex, y meterla aquí sería mandar a
+  // Google a una página que le decimos que no indexe.
+  let clasificaciones = []
   try {
     filas = await vuelosPublicables(env)
+    clasificaciones = await clasificacionesPublicables(env)
   } catch (err) {
     console.warn('[isitlate] sitemap de vuelos vacío:', err.message)
   }
+
+  const listas = clasificaciones
+    .map(
+      (c) => `  <url>
+    <loc>${sitio}/clasificacion/${c.slug.es}</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="${sitio}/clasificacion/${c.slug.es}" />
+    <xhtml:link rel="alternate" hreflang="en" href="${sitio}/rankings/${c.slug.en}" />
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>${sitio}/rankings/${c.slug.en}</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="${sitio}/clasificacion/${c.slug.es}" />
+    <xhtml:link rel="alternate" hreflang="en" href="${sitio}/rankings/${c.slug.en}" />
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>`,
+    )
+    .join('\n')
 
   const entradas = filas
     .map(
@@ -57,6 +82,21 @@ export const onRequestGet = async ({ env }) => {
     <changefreq>daily</changefreq>
     <priority>0.7</priority>
   </url>
+  <url>
+    <loc>${sitio}/clasificacion</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="${sitio}/clasificacion" />
+    <xhtml:link rel="alternate" hreflang="en" href="${sitio}/rankings" />
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>${sitio}/rankings</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="${sitio}/clasificacion" />
+    <xhtml:link rel="alternate" hreflang="en" href="${sitio}/rankings" />
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+${listas}
 ${entradas}
 </urlset>
 `

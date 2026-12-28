@@ -14,6 +14,7 @@ import { isDemoRequested } from './lib/mode.js'
 import LegalPage from './components/LegalPage.jsx'
 import GuiaPage from './components/GuiaPage.jsx'
 import PuntualidadPage from './components/PuntualidadPage.jsx'
+import ClasificacionPage from './components/ClasificacionPage.jsx'
 import { LEGAL_COMPLETO, LISTA_ESPERA_ACTIVA } from './data/legal.js'
 import {
   codigoDeLaRuta,
@@ -36,6 +37,14 @@ import { fijarCanonical } from './lib/canonical.js'
 const GUIAS_BASE = { '/guias': 'es', '/guides': 'en' }
 /** Páginas de puntualidad, con la misma forma: índice y ficha por vuelo. */
 const PUNTUALIDAD_BASE = { '/puntualidad': 'es', '/punctuality': 'en' }
+const CLASIFICACION_BASE = { '/clasificacion': 'es', '/rankings': 'en' }
+
+function clasificacionDeLaRuta(ruta) {
+  for (const [base, locale] of Object.entries(CLASIFICACION_BASE)) {
+    if (ruta === base || ruta === `${base}/` || ruta.startsWith(`${base}/`)) return { locale }
+  }
+  return null
+}
 
 function puntualidadDeLaRuta(ruta) {
   for (const [base, locale] of Object.entries(PUNTUALIDAD_BASE)) {
@@ -170,6 +179,19 @@ export default function App() {
   // redirects del SPA ya mandan cualquier ruta a index.html, y aquí se decide
   // qué pintar.
   const ruta = typeof window !== 'undefined' ? window.location.pathname : ''
+  const clasificacion = clasificacionDeLaRuta(ruta)
+  if (clasificacion) {
+    return (
+      <>
+        <Sky />
+        <div className="relative z-[2] mx-auto max-w-[900px] px-6">
+          <ClasificacionPage forceLocale={clasificacion.locale} />
+          <SiteFooter />
+        </div>
+      </>
+    )
+  }
+
   const puntualidad = puntualidadDeLaRuta(ruta)
   if (puntualidad) {
     return (

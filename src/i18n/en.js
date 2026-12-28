@@ -246,6 +246,38 @@ export default {
       indiceVacio: 'We have not measured enough flights to publish anything yet. It takes several days of data per flight for the number to mean something.',
     },
 
+    /** Las clasificaciones, en inglés. */
+    clasificacion: {
+      indiceTitulo: 'On-time rankings',
+      indiceTexto:
+        'Which flights keep their word and which do not, measured by us one arrival at a time. Not what the airline says: what actually happened.',
+      indiceVacio:
+        'Not enough measurements yet to publish any ranking. They will appear on their own once there are.',
+      titulos: {
+        'peores-baleares': 'The least punctual flights in the Balearics',
+        'mejores-baleares': 'The most punctual flights in the Balearics',
+        'peores-canarias': 'The least punctual flights in the Canary Islands',
+        'mejores-canarias': 'The most punctual flights in the Canary Islands',
+      },
+      entradillas: {
+        peores:
+          'These are the ones that arrive late most often, out of the {deCuantos} flights we track in the area. If you are on one, leave home early.',
+        mejores:
+          'These are the ones that keep to their schedule, out of the {deCuantos} flights we track in the area. With these you can trust the timetable.',
+      },
+      resumen: (l, titulo) =>
+        `${titulo}: ${l.filas[0].vuelo} tops the list with ${l.filas[0].porcentajePuntual}% on-time arrivals. Chosen from ${l.deCuantos} flights and ${l.vuelosMedidos} measured arrivals.`,
+      cabeceras: { puesto: '#', vuelo: 'Flight', ruta: 'Route', puntual: 'On time', retraso: 'Average delay', medido: 'Measured over' },
+      vuelosCortos: (n) => `${n} flights`,
+      honestidad:
+        'How we measure: on time means arriving less than 15 minutes late, the standard the industry uses. A cancelled or diverted flight counts as not on time. Only flights with enough measured arrivals are listed, and each one says how many. Arriving early counts as zero, it does not subtract.',
+      deCuantos: (l) => `Chosen from ${l.deCuantos} flights in the area, over ${l.vuelosMedidos} measured arrivals.`,
+      ctaTitulo: 'And your flight today?',
+      ctaTexto: 'This is the track record. To see what your flight is doing today, look it up.',
+      ctaBoton: 'Check my flight',
+      verVuelo: (v) => `See ${v}`,
+    },
+
   ui: {
     progressLabel: (pct, arrival, ciudad) =>
       `${pct}% of the way through · lands around ${arrival}${ciudad ? `, ${ciudad} time` : ''}`,
@@ -321,6 +353,7 @@ export default {
     footerPrivacy: 'Privacy policy',
     footerGuias: 'Guides',
     footerPuntualidad: 'On-time records',
+    footerClasificacion: 'Rankings',
     footerTerms: 'Legal notice',
     years: (n) => `${n.toLocaleString('en-US')} yrs`,
   },

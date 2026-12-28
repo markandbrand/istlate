@@ -272,6 +272,42 @@ export default {
       indiceVacio: 'Todavía no hemos medido suficientes vuelos como para publicar nada. Hacen falta varios días de datos por vuelo para que el número signifique algo.',
     },
 
+    /**
+     * Las clasificaciones. El titular dice siempre entre cuántos vuelos se
+     * ha elegido y sobre cuántas mediciones: un «top 10» sin eso es una
+     * acusación, no un dato.
+     */
+    clasificacion: {
+      indiceTitulo: 'Clasificaciones de puntualidad',
+      indiceTexto:
+        'Qué vuelos cumplen y cuáles no, medido por nosotros vuelo a vuelo. No es lo que dice la aerolínea: es lo que pasó.',
+      indiceVacio:
+        'Todavía no hay mediciones suficientes para publicar ninguna clasificación. Aparecerán solas cuando las haya.',
+      titulos: {
+        'peores-baleares': 'Los vuelos menos puntuales de Baleares',
+        'mejores-baleares': 'Los vuelos más puntuales de Baleares',
+        'peores-canarias': 'Los vuelos menos puntuales de Canarias',
+        'mejores-canarias': 'Los vuelos más puntuales de Canarias',
+      },
+      entradillas: {
+        peores:
+          'Estos son los que más veces llegan tarde, de los {deCuantos} vuelos que llevamos midiendo en la zona. Si vuelas en alguno, sal de casa con margen.',
+        mejores:
+          'Estos son los que mejor cumplen, de los {deCuantos} vuelos que llevamos midiendo en la zona. Con estos puedes fiarte del horario.',
+      },
+      resumen: (l, titulo) =>
+        `${titulo}: ${l.filas[0].vuelo} encabeza la lista con un ${l.filas[0].porcentajePuntual}% de llegadas puntuales. Elegidos entre ${l.deCuantos} vuelos y ${l.vuelosMedidos} llegadas medidas.`,
+      cabeceras: { puesto: '#', vuelo: 'Vuelo', ruta: 'Ruta', puntual: 'Llega puntual', retraso: 'Retraso medio', medido: 'Medido sobre' },
+      vuelosCortos: (n) => `${n} vuelos`,
+      honestidad:
+        'Cómo se mide: puntual es llegar con menos de 15 minutos de retraso, que es el criterio que usa el sector. Un vuelo cancelado o desviado cuenta como no puntual. Solo entran vuelos con suficientes llegadas medidas, y cada uno dice cuántas son. Llegar antes de hora cuenta como cero, no resta.',
+      deCuantos: (l) => `Elegidos entre ${l.deCuantos} vuelos de la zona, sobre ${l.vuelosMedidos} llegadas medidas.`,
+      ctaTitulo: '¿Y tu vuelo de hoy?',
+      ctaTexto: 'Esto es el historial. Para saber qué hace tu vuelo hoy, búscalo.',
+      ctaBoton: 'Buscar mi vuelo',
+      verVuelo: (v) => `Ver el ${v}`,
+    },
+
   ui: {
     progressLabel: (pct, llegada, ciudad) =>
       `${pct}% del tiempo de vuelo · aterriza sobre las ${llegada}${ciudad ? `, hora de ${ciudad}` : ''}`,
@@ -351,6 +387,7 @@ export default {
     footerPrivacy: 'Política de privacidad',
     footerGuias: 'Guías',
     footerPuntualidad: 'Puntualidad',
+    footerClasificacion: 'Clasificaciones',
     footerTerms: 'Aviso legal',
     years: (n) => `${n.toLocaleString('es-ES')} años`,
   },

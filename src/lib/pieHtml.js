@@ -23,6 +23,7 @@ export function pieComoHtml(copy, idioma = 'es') {
     [en ? '/privacy' : '/privacidad', t.footerPrivacy],
     [en ? '/guides' : '/guias', t.footerGuias],
     [en ? '/punctuality' : '/puntualidad', t.footerPuntualidad],
+    [en ? '/rankings' : '/clasificacion', t.footerClasificacion],
     [en ? '/legal-notice' : '/aviso-legal', t.footerTerms],
   ].filter(([, texto]) => texto)
 

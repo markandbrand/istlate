@@ -22,6 +22,8 @@ import { afiliado } from '../src/data/afiliados.js'
 import { GUIAS as GUIAS_ES } from '../src/content/guias.es.js'
 import { GUIAS as GUIAS_EN } from '../src/content/guias.en.js'
 import { reescribirMeta } from '../src/lib/vistaPrevia.js'
+import { CLASIFICACIONES, construirLista, clasificacionPorSlug, MIN_EN_LISTA } from '../src/lib/rankings.js'
+import { clasificacionComoHtml, datosClasificacion, tituloDe } from '../src/lib/rankingHtml.js'
 import { guiaComoHtml, indiceComoHtml, datosEstructurados } from '../src/lib/guiaHtml.js'
 import { resumenPublicable, codigoLimpio, MIN_MUESTRAS } from '../src/lib/puntualidad.js'
 import { esDelCorredor } from '../src/lib/siembra.js'
@@ -1168,6 +1170,59 @@ for (const f of ['src/lib/flightService.js', 'src/lib/servirPuntualidad.js']) {
 }
 
 // ---------------------------------------------------------------------------
+bloque('Las clasificaciones no señalan a nadie sin datos suficientes')
+
+{
+  const falso = (i, pct) => ({
+    vuelo: `VY${3000 + i}`, ruta: 'PMI → MAD', muestras: 6,
+    porcentajePuntual: pct, retrasoMedio: 100 - pct, actualizado: '2026-12-28',
+  })
+  const doce = Array.from({ length: 12 }, (_, i) => falso(i, 100 - i * 7))
+
+  // Llamar "el peor vuelo de Baleares" a uno entre cuatro candidatos es una
+  // acusación con pinta de dato, y encima a una aerolínea con nombre.
+  comprobar(`con menos de ${MIN_EN_LISTA} candidatos no hay clasificación`,
+    construirLista(CLASIFICACIONES[0], doce.slice(0, MIN_EN_LISTA - 1)) === null,
+    'publicaría una lista de cuatro filas')
+  comprobar(`con ${MIN_EN_LISTA} justos sí`,
+    construirLista(CLASIFICACIONES[0], doce.slice(0, MIN_EN_LISTA)) !== null, 'no publica')
+
+  const peores = construirLista(clasificacionPorSlug('vuelos-menos-puntuales-baleares'), doce)
+  const mejores = construirLista(clasificacionPorSlug('vuelos-mas-puntuales-baleares'), doce)
+  comprobar('nunca más de diez en la lista', peores.filas.length === 10, `${peores.filas.length}`)
+  comprobar('las peores empiezan por la que más falla',
+    peores.filas[0].porcentajePuntual < peores.filas[1].porcentajePuntual, 'orden al revés')
+  comprobar('las mejores empiezan por la que mejor cumple',
+    mejores.filas[0].porcentajePuntual > mejores.filas[1].porcentajePuntual, 'orden al revés')
+  comprobar('se dice entre cuántos se ha elegido, no solo los diez',
+    peores.deCuantos === 12, `${peores.deCuantos}`)
+
+  // Un vuelo de Canarias no puede salir en la lista de Baleares.
+  const canario = { vuelo: 'NT1', ruta: 'LPA → TFN', muestras: 9, porcentajePuntual: 1, retrasoMedio: 99, actualizado: '2026-12-28' }
+  const mezcla = construirLista(clasificacionPorSlug('vuelos-menos-puntuales-baleares'), [...doce, canario])
+  comprobar('cada zona solo lista sus vuelos',
+    !mezcla.filas.some((f) => f.vuelo === 'NT1'), 'se ha colado un canario en Baleares')
+
+  for (const [idioma, copia] of [['es', es], ['en', en]]) {
+    const html = clasificacionComoHtml(peores, copia, '/x', '/puntualidad', idioma)
+    comprobar(`${idioma}: la página dice sobre cuántos vuelos se ha medido cada uno`,
+      html.includes(copia.clasificacion.vuelosCortos(6)), 'no dice la muestra')
+    comprobar(`${idioma}: y explica qué cuenta como puntual`,
+      html.includes(copia.clasificacion.honestidad.slice(0, 40)), 'sin explicación del método')
+    comprobar(`${idioma}: cada fila enlaza a la página del vuelo`,
+      (html.match(/href="\/puntualidad\//g) ?? []).length === 10, 'filas sin enlace')
+    comprobar(`${idioma}: hay titular para cada clasificación`,
+      CLASIFICACIONES.every((c) => tituloDe(c.id, copia) !== c.id), 'falta algún titular')
+    comprobar(`${idioma}: las direcciones no se repiten entre clasificaciones`,
+      new Set(CLASIFICACIONES.map((c) => c.slug[idioma])).size === CLASIFICACIONES.length, 'slug repetido')
+  }
+
+  const ld = JSON.parse(datosClasificacion(peores, 'https://isitlate.app/x', 'es', es, '/puntualidad', 'https://isitlate.app').replace(/\\u003c/g, '<'))
+  comprobar('los datos estructurados son una lista ordenada', ld['@type'] === 'ItemList', ld['@type'])
+  comprobar('y cada elemento apunta a su vuelo',
+    ld.itemListElement.every((x) => x.url.startsWith('https://isitlate.app/puntualidad/')), 'enlaces rotos')
+}
+
 bloque('Cada página dice cuál es su gemela en el otro idioma')
 
 // Sin esto Google ve dos páginas casi iguales —en una de puntualidad casi
