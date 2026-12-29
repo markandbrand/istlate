@@ -1199,6 +1199,29 @@ bloque('El botón de las páginas de puntualidad lleva a algún sitio')
     leer('src/lib/puntualidadHtml.js').includes('href="/?code='), 'botón sin destino')
 }
 
+bloque('Pedir una columna nueva no puede tumbar toda una sección')
+
+{
+  // Pasó de verdad el 29/12: se añadió `aerolinea` al SELECT, la columna aún
+  // no existía en la base en vivo, la consulta falló y se cayeron TAMBIÉN
+  // las clasificaciones de vuelos, que llevaban días funcionando.
+  const sp = leer('src/lib/servirPuntualidad.js')
+  comprobar('la lista de vuelos asegura el esquema antes de leer',
+    /vuelosPublicables[\s\S]{0,400}await asegurarEstadisticas\(env\)[\s\S]{0,200}SELECT/.test(sp),
+    'lee sin migrar y se cae con cualquier columna nueva')
+  comprobar('y la página de un vuelo suelto también',
+    /await asegurarEstadisticas\(env\)[\s\S]{0,250}WHERE vuelo = \?/.test(sp),
+    'lee sin migrar')
+  comprobar('toda columna del SELECT está en la migración', (() => {
+    const reg = leer('src/lib/registro.js')
+    const sel = (sp.match(/const COLUMNAS = `([^`]+)`/) ?? [])[1] ?? ''
+    const creadas = (reg.match(/CREATE TABLE IF NOT EXISTS estadisticas \(([\s\S]*?)\)/) ?? [])[1] ?? ''
+    const migradas = (reg.match(/for \(const columna of \[([^\]]+)\]/) ?? [])[1] ?? ''
+    return sel.split(',').map((c) => c.trim()).filter(Boolean)
+      .every((c) => creadas.includes(c) || migradas.includes(`'${c} `))
+  })(), 'hay una columna en el SELECT que nadie crea')
+}
+
 bloque('Nombrar a una aerolínea exige más pruebas que nombrar un vuelo')
 
 {

@@ -13,6 +13,7 @@
  */
 import { reescribirMeta, escaparTexto } from './vistaPrevia.js'
 import { resumenPublicable, codigoLimpio, MIN_MUESTRAS } from './puntualidad.js'
+import { asegurarEstadisticas } from './registro.js'
 import { puntualidadComoHtml, indicePuntualidadComoHtml, datosPuntualidad } from './puntualidadHtml.js'
 import copyEs from '../i18n/es.js'
 import copyEn from '../i18n/en.js'
@@ -30,6 +31,10 @@ const COLUMNAS = `vuelo, origen, destino, muestras, puntuales, suma_retraso,
 export async function vuelosPublicables(env, limite = 500) {
   if (!env?.DB?.prepare) return []
   try {
+    // Sin esto, el día que se añade una columna nueva la consulta falla y se
+    // cae TODA la sección: ya pasó con `aerolinea`. La migración está
+    // memorizada, así que a partir de la primera vez no cuesta nada.
+    await asegurarEstadisticas(env)
     const r = await env.DB.prepare(
       `SELECT ${COLUMNAS} FROM estadisticas WHERE muestras >= ?
         ORDER BY muestras DESC LIMIT ?`,
@@ -95,9 +100,12 @@ export async function servirPuntualidad({ request, env, params }, idioma = 'es')
       )
     }
 
-    const fila = env?.DB?.prepare
-      ? await env.DB.prepare(`SELECT ${COLUMNAS} FROM estadisticas WHERE vuelo = ?`).bind(code).first()
-      : null
+    let fila = null
+    if (env?.DB?.prepare) {
+      // Igual que arriba: asegurar el esquema antes de pedir las columnas.
+      await asegurarEstadisticas(env)
+      fila = await env.DB.prepare(`SELECT ${COLUMNAS} FROM estadisticas WHERE vuelo = ?`).bind(code).first()
+    }
     const r = resumenPublicable(fila)
     // Sin datos suficientes: página normal y fuera de Google.
     if (!r) return pagina(html, false)
