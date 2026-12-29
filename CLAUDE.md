@@ -65,6 +65,12 @@ llegadas que pedimos. Los otros 76 quedan guardados y se publican solos
 cuando acumulen. Conclusión para la próxima: **descubrir desde la isla
 rinde mucho más que desde la península**.
 
+La noche del 29/12/2026 se volvió a pasar por las ocho islas y habían
+aparecido 119 vuelos nuevos en los paneles. Se sembraron 75 antes de que
+saltara el tope, y se publicaron 22. Eso confirma lo de arriba con
+números: desde la isla se publica cerca de un tercio de lo que se siembra,
+y desde la península menos de un sexto.
+
 Y una cosa que no es evidente: los paneles de salidas cambian cada día, así
 que *siempre* aparecerán vuelos nuevos sin sembrar. «Terminado» quiere
 decir que el rendimiento ya no compensa, no que no quede nada.
