@@ -308,6 +308,40 @@ export default {
       verVuelo: (v) => `Ver el ${v}`,
     },
 
+    /**
+     * Clasificación por aerolínea. Aquí se nombra a empresas reales, así que
+     * cada frase dice sobre qué se ha medido y qué queda fuera.
+     */
+    aerolineas: {
+      titulos: {
+        'aerolineas-baleares': 'Qué aerolínea llega más puntual a Baleares',
+        'aerolineas-canarias': 'Qué aerolínea llega más puntual a Canarias',
+      },
+      entradilla:
+        'Ordenadas por el porcentaje de llegadas con menos de 15 minutos de retraso, sobre {llegadas} llegadas medidas por nosotros.',
+      cabeceras: {
+        puesto: '#',
+        aerolinea: 'Aerolínea',
+        puntualidad: 'Llega puntual',
+        retraso: 'Retraso medio',
+        vuelos: 'Vuelos medidos',
+      },
+      minutos: (n) => (n === 1 ? '1 min' : `${n} min`),
+      vuelosYllegadas: (v, l) =>
+        `${v} ${v === 1 ? 'vuelo' : 'vuelos'} · ${l} ${l === 1 ? 'llegada' : 'llegadas'}`,
+      honestidad:
+        'Solo entran aerolíneas con al menos 3 vuelos distintos y 30 llegadas medidas: con menos, un mal fin de semana cambiaría el orden entero. Puntual quiere decir llegar con menos de 15 minutos de retraso, que es el criterio del sector. Un vuelo cancelado o desviado cuenta como no puntual.',
+      sinAtribuir: (n) =>
+        n === 1
+          ? 'Hay 1 vuelo medido que no aparece aquí porque no sabemos con certeza de qué aerolínea es.'
+          : `Hay ${n} vuelos medidos que no aparecen aquí porque no sabemos con certeza de qué aerolínea son.`,
+      alcance:
+        'Esto mide lo que vuela entre las islas y el resto de España, no toda la operación de cada aerolínea.',
+      ctaTitulo: '¿Y tu vuelo de hoy?',
+      ctaTexto: 'Las medias están muy bien, pero tú vuelas un día concreto.',
+      ctaBoton: 'Mirar mi vuelo',
+    },
+
   ui: {
     progressLabel: (pct, llegada, ciudad) =>
       `${pct}% del tiempo de vuelo · aterriza sobre las ${llegada}${ciudad ? `, hora de ${ciudad}` : ''}`,

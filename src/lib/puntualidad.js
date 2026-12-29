@@ -32,6 +32,8 @@ export function resumenPublicable(fila) {
   const resumen = {
     vuelo: fila.vuelo,
     ruta: fila.origen && fila.destino ? `${fila.origen} → ${fila.destino}` : null,
+    // Solo si el proveedor nos lo ha dicho. Nunca deducido del prefijo.
+    aerolinea: fila.aerolinea || null,
     muestras,
     porcentajePuntual: Math.round((puntuales / muestras) * 100),
     retrasoMedio: Math.round(Number(fila.suma_retraso ?? 0) / muestras),

@@ -22,8 +22,15 @@ import { afiliado } from '../src/data/afiliados.js'
 import { GUIAS as GUIAS_ES } from '../src/content/guias.es.js'
 import { GUIAS as GUIAS_EN } from '../src/content/guias.en.js'
 import { reescribirMeta } from '../src/lib/vistaPrevia.js'
-import { CLASIFICACIONES, construirLista, clasificacionPorSlug, MIN_EN_LISTA } from '../src/lib/rankings.js'
-import { clasificacionComoHtml, datosClasificacion, tituloDe } from '../src/lib/rankingHtml.js'
+import {
+  CLASIFICACIONES, construirLista, clasificacionPorSlug, MIN_EN_LISTA,
+  CLASIFICACIONES_AEROLINEA, construirListaAerolineas, clasificacionAerolineaPorSlug,
+  MIN_VUELOS_POR_AEROLINEA, MIN_LLEGADAS_POR_AEROLINEA, MIN_AEROLINEAS,
+} from '../src/lib/rankings.js'
+import {
+  clasificacionComoHtml, datosClasificacion, tituloDe,
+  clasificacionAerolineasComoHtml, datosAerolineas, tituloAerolineaDe,
+} from '../src/lib/rankingHtml.js'
 import { guiaComoHtml, indiceComoHtml, datosEstructurados } from '../src/lib/guiaHtml.js'
 import { resumenPublicable, codigoLimpio, MIN_MUESTRAS } from '../src/lib/puntualidad.js'
 import { esDelCorredor } from '../src/lib/siembra.js'
@@ -1190,6 +1197,82 @@ bloque('El botón de las páginas de puntualidad lleva a algún sitio')
   // Y el botón tiene que seguir apuntando ahí, o lo de arriba no sirve.
   comprobar('el botón de la página de puntualidad apunta al buscador',
     leer('src/lib/puntualidadHtml.js').includes('href="/?code='), 'botón sin destino')
+}
+
+bloque('Nombrar a una aerolínea exige más pruebas que nombrar un vuelo')
+
+{
+  // Aquí se dice "Vueling llega tarde", con el nombre de una empresa real.
+  // Si el dato no aguanta, no es un fallo de producto: es señalar a alguien
+  // por algo que no ha hecho. De ahí que todo esto sea más estricto.
+  const v = (n, aerolinea, pct, muestras) => ({
+    vuelo: n, aerolinea, ruta: 'PMI → MAD', muestras,
+    porcentajePuntual: pct, retrasoMedio: 100 - pct, actualizado: '2026-12-29',
+  })
+  const flota = (nombre, pct, cuantos = 4, muestras = 12) =>
+    Array.from({ length: cuantos }, (_, i) => v(`${nombre[0]}${i}${pct}`, nombre, pct, muestras))
+
+  const cuatro = [...flota('Binter', 90), ...flota('Vueling', 60), ...flota('Iberia', 75), ...flota('Ryanair', 50)]
+  const baleares = clasificacionAerolineaPorSlug('aerolineas-mas-puntuales-baleares')
+  const lista = construirListaAerolineas(baleares, cuatro)
+
+  comprobar('con menos de cuatro aerolíneas no hay comparativa',
+    construirListaAerolineas(baleares, [...flota('Binter', 90), ...flota('Vueling', 60), ...flota('Iberia', 75)]) === null,
+    'publicaría una comparativa de tres')
+  comprobar(`una aerolínea con menos de ${MIN_VUELOS_POR_AEROLINEA} vuelos no entra`,
+    !construirListaAerolineas(baleares, [...cuatro, ...flota('Apenas', 100, MIN_VUELOS_POR_AEROLINEA - 1, 99)])
+      .filas.some((f) => f.aerolinea === 'Apenas'),
+    'ha entrado una aerolínea con dos vuelos')
+  comprobar(`ni con menos de ${MIN_LLEGADAS_POR_AEROLINEA} llegadas`,
+    !construirListaAerolineas(baleares, [...cuatro, ...flota('Poquito', 100, 5, 5)])
+      .filas.some((f) => f.aerolinea === 'Poquito'),
+    'ha entrado una aerolínea con muestra corta')
+  comprobar('el primero es el más puntual, no el menos',
+    lista.filas[0].aerolinea === 'Binter' && lista.filas.at(-1).aerolinea === 'Ryanair',
+    lista.filas.map((f) => f.aerolinea).join(' > '))
+
+  // Un vuelo sin nombre de aerolínea NO puede colarse en ninguna fila: antes
+  // se contaba mal que atribuirlo a quien no es.
+  const conAnonimos = construirListaAerolineas(baleares, [...cuatro, v('XX1', null, 5, 20), v('XX2', null, 5, 20)])
+  comprobar('un vuelo sin aerolínea conocida no se atribuye a nadie',
+    conAnonimos.filas.every((f) => f.aerolinea),
+    'hay una fila sin nombre')
+  comprobar('y la página dice cuántos quedan fuera por eso',
+    conAnonimos.sinAtribuir === 2, String(conAnonimos.sinAtribuir))
+
+  // El porcentaje pesa por llegadas: una ruta de 6 no vale lo que una de 60.
+  const desigual = construirListaAerolineas(baleares, [
+    ...cuatro,
+    v('P1', 'Pesada', 100, 6), v('P2', 'Pesada', 0, 60), v('P3', 'Pesada', 0, 60),
+  ]).filas.find((f) => f.aerolinea === 'Pesada')
+  comprobar('el porcentaje pesa por llegadas, no promedia vuelos',
+    desigual.porcentajePuntual < 10,
+    `${desigual.porcentajePuntual}% (promediar daría 33%)`)
+
+  for (const [idioma, copia] of [['es', es], ['en', en]]) {
+    const html = clasificacionAerolineasComoHtml(conAnonimos, copia, idioma)
+    comprobar(`${idioma}: la tabla dice sobre cuántas llegadas se ha medido cada una`,
+      html.includes(copia.aerolineas.vuelosYllegadas(4, 48)), 'no dice la muestra')
+    comprobar(`${idioma}: avisa de los vuelos que no sabe atribuir`,
+      html.includes(copia.aerolineas.sinAtribuir(2)), 'se los calla')
+    comprobar(`${idioma}: y deja claro que no mide toda la aerolínea`,
+      html.includes(copia.aerolineas.alcance.slice(0, 40)), 'sin aviso de alcance')
+    comprobar(`${idioma}: no inventa enlaces de aerolínea`,
+      !/href="[^"]*aerolinea/i.test(html), 'enlaza a una página que no existe')
+    comprobar(`${idioma}: hay titular para cada comparativa`,
+      CLASIFICACIONES_AEROLINEA.every((c) => tituloAerolineaDe(c.id, copia) !== c.id), 'falta un titular')
+  }
+
+  // Las direcciones de las dos familias comparten carpeta: no pueden chocar.
+  for (const idioma of ['es', 'en']) {
+    const todas = [...CLASIFICACIONES, ...CLASIFICACIONES_AEROLINEA].map((c) => c.slug[idioma])
+    comprobar(`${idioma}: ninguna dirección de clasificación se repite`,
+      new Set(todas).size === todas.length, todas.join(', '))
+  }
+
+  const ld = JSON.parse(datosAerolineas(lista, 'https://isitlate.app/x', 'es', es).replace(/\\u003c/g, '<'))
+  comprobar('los datos estructurados dicen que son aerolíneas',
+    ld.itemListElement.every((x) => x.item['@type'] === 'Airline'), 'tipo equivocado')
 }
 
 bloque('Las clasificaciones no señalan a nadie sin datos suficientes')

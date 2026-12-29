@@ -23,7 +23,8 @@ const IDIOMAS = {
 }
 
 const COLUMNAS = `vuelo, origen, destino, muestras, puntuales, suma_retraso,
-                  comparables, error_aerolinea, error_nuestro, actualizado`
+                  comparables, error_aerolinea, error_nuestro, actualizado,
+                  aerolinea`
 
 /** Todos los vuelos con datos suficientes, los más medidos primero. */
 export async function vuelosPublicables(env, limite = 500) {

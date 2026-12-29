@@ -278,6 +278,40 @@ export default {
       verVuelo: (v) => `See ${v}`,
     },
 
+    /**
+     * Airline ranking. Real companies are named here, so every line says
+     * what it was measured on and what is left out.
+     */
+    aerolineas: {
+      titulos: {
+        'aerolineas-baleares': 'Which airline arrives on time most often in the Balearics',
+        'aerolineas-canarias': 'Which airline arrives on time most often in the Canaries',
+      },
+      entradilla:
+        'Ranked by the share of arrivals less than 15 minutes late, across {llegadas} arrivals we measured ourselves.',
+      cabeceras: {
+        puesto: '#',
+        aerolinea: 'Airline',
+        puntualidad: 'On time',
+        retraso: 'Average delay',
+        vuelos: 'Flights measured',
+      },
+      minutos: (n) => (n === 1 ? '1 min' : `${n} min`),
+      vuelosYllegadas: (v, l) =>
+        `${v} ${v === 1 ? 'flight' : 'flights'} · ${l} ${l === 1 ? 'arrival' : 'arrivals'}`,
+      honestidad:
+        'Only airlines with at least 3 different flights and 30 measured arrivals are included: with fewer, one bad weekend would reorder the whole table. On time means arriving less than 15 minutes late, the industry standard. A cancelled or diverted flight counts as not on time.',
+      sinAtribuir: (n) =>
+        n === 1
+          ? 'There is 1 measured flight missing here because we are not certain which airline operates it.'
+          : `There are ${n} measured flights missing here because we are not certain which airlines operate them.`,
+      alcance:
+        'This measures flights between the islands and the rest of Spain, not each airline as a whole.',
+      ctaTitulo: 'And your flight today?',
+      ctaTexto: 'Averages are fine, but you are flying on one particular day.',
+      ctaBoton: 'Check my flight',
+    },
+
   ui: {
     progressLabel: (pct, arrival, ciudad) =>
       `${pct}% of the way through · lands around ${arrival}${ciudad ? `, ${ciudad} time` : ''}`,

@@ -263,6 +263,11 @@ export async function sembrar(env, { aeropuertos = AEROPUERTOS, max = 10, soloLi
 
   const hechos = await yaSembrados(env)
   const delCorredor = todos ? descubiertos : descubiertos.filter(esDelCorredor)
+
+  // El descubrimiento ya ha pagado: de paso apuntamos de quién es cada vuelo.
+  // Se hace aquí, antes de filtrar los pendientes, para que también se
+  // rellenen los que ya estaban medidos de tandas anteriores.
+  const nombresApuntados = await apuntarAerolineas(env, delCorredor)
   const pendientes = delCorredor.filter((v) => !hechos.has(v.vuelo))
 
   if (soloListar) {
@@ -272,6 +277,7 @@ export async function sembrar(env, { aeropuertos = AEROPUERTOS, max = 10, soloLi
       encontrados: descubiertos.length,
       delCorredor: delCorredor.length,
       yaMedidos: delCorredor.length - pendientes.length,
+      aerolineasApuntadas: nombresApuntados,
       costeDeSembrarlos: `${pendientes.length * UNIDADES.historial} unidades`,
       pendientes: pendientes.map((v) => `${v.vuelo} ${v.origen}→${v.destino ?? '?'}`),
       errores,

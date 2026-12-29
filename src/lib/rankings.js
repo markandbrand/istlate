@@ -105,3 +105,99 @@ export function construirLista(clasificacion, resumenes) {
     actualizado: candidatos.map((r) => r.actualizado).sort().at(-1) ?? null,
   }
 }
+
+// ─────────────────────────────────────────────────────────────────────────
+// Clasificación por aerolínea
+// ─────────────────────────────────────────────────────────────────────────
+//
+// Es la pieza más delicada de la web y la más valiosa. Decir «Vueling es la
+// aerolínea menos puntual de Canarias» es afirmar algo sobre una empresa
+// real, y es justo el tipo de frase que un periódico local cita. Las dos
+// cosas obligan a lo mismo: o el dato aguanta, o no se publica.
+//
+// De ahí los tres frenos de abajo. Son deliberadamente más duros que los de
+// la clasificación de vuelos sueltos, porque allí se habla de un vuelo y
+// aquí de una compañía entera.
+
+/** Una aerolínea no entra con dos vuelos medidos. Eso no es su operativa. */
+export const MIN_VUELOS_POR_AEROLINEA = 3
+
+/** Ni con veinte llegadas. Un mal fin de semana no define a nadie. */
+export const MIN_LLEGADAS_POR_AEROLINEA = 30
+
+/** Y una comparativa de dos no es una comparativa. */
+export const MIN_AEROLINEAS = 4
+
+export const CLASIFICACIONES_AEROLINEA = [
+  {
+    id: 'aerolineas-baleares',
+    slug: { es: 'aerolineas-mas-puntuales-baleares', en: 'most-punctual-airlines-balearics' },
+    zona: BALEARES,
+  },
+  {
+    id: 'aerolineas-canarias',
+    slug: { es: 'aerolineas-mas-puntuales-canarias', en: 'most-punctual-airlines-canaries' },
+    zona: CANARIAS,
+  },
+]
+
+/** Busca una clasificación de aerolíneas por su dirección en un idioma. */
+export function clasificacionAerolineaPorSlug(slug, idioma = 'es') {
+  const limpio = String(slug ?? '').toLowerCase()
+  return CLASIFICACIONES_AEROLINEA.find((c) => c.slug[idioma] === limpio) ?? null
+}
+
+/**
+ * Agrupa los vuelos por aerolínea y ordena de más a menos puntual.
+ *
+ * Solo entran los vuelos de los que sabemos de quién son POR EL PROVEEDOR.
+ * Un vuelo sin nombre de aerolínea se queda fuera y se dice cuántos son:
+ * callarlo haría parecer que la comparativa cubre todo cuando no es así.
+ *
+ * El porcentaje se calcula sobre el total de llegadas, no promediando los
+ * porcentajes de cada vuelo. Si no, una ruta de seis llegadas pesaría lo
+ * mismo que una de sesenta y el número saldría torcido.
+ */
+export function construirListaAerolineas(clasificacion, resumenes) {
+  if (!clasificacion) return null
+  const enZona = (resumenes ?? []).filter((r) => tocaZona(r, clasificacion.zona))
+  const conNombre = enZona.filter((r) => r.aerolinea)
+
+  const porAerolinea = new Map()
+  for (const r of conNombre) {
+    const a = porAerolinea.get(r.aerolinea) ?? {
+      aerolinea: r.aerolinea, vuelos: 0, llegadas: 0, puntuales: 0, sumaRetraso: 0,
+    }
+    a.vuelos += 1
+    a.llegadas += r.muestras
+    a.puntuales += Math.round((r.porcentajePuntual / 100) * r.muestras)
+    a.sumaRetraso += r.retrasoMedio * r.muestras
+    porAerolinea.set(r.aerolinea, a)
+  }
+
+  const filas = [...porAerolinea.values()]
+    .filter((a) => a.vuelos >= MIN_VUELOS_POR_AEROLINEA && a.llegadas >= MIN_LLEGADAS_POR_AEROLINEA)
+    .map((a) => ({
+      aerolinea: a.aerolinea,
+      vuelos: a.vuelos,
+      llegadas: a.llegadas,
+      porcentajePuntual: Math.round((a.puntuales / a.llegadas) * 100),
+      retrasoMedio: Math.round(a.sumaRetraso / a.llegadas),
+    }))
+    .sort((x, y) =>
+      x.porcentajePuntual !== y.porcentajePuntual
+        ? y.porcentajePuntual - x.porcentajePuntual
+        : x.retrasoMedio - y.retrasoMedio,
+    )
+
+  if (filas.length < MIN_AEROLINEAS) return null
+
+  return {
+    id: clasificacion.id,
+    filas,
+    // Cuántos vuelos de la zona no hemos podido atribuir. Va en la página.
+    sinAtribuir: enZona.length - conNombre.length,
+    vuelosMedidos: filas.reduce((n, a) => n + a.llegadas, 0),
+    actualizado: conNombre.map((r) => r.actualizado).sort().at(-1) ?? null,
+  }
+}

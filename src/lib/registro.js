@@ -233,7 +233,7 @@ export async function asegurarEstadisticas(env) {
   // Si la tabla ya existía de antes, CREATE TABLE IF NOT EXISTS no le añade
   // las columnas nuevas: hay que pedirlas una a una. SQLite protesta cuando
   // la columna ya está, y eso es exactamente lo normal, así que se ignora.
-  for (const columna of ['origen TEXT', 'destino TEXT']) {
+  for (const columna of ['origen TEXT', 'destino TEXT', 'aerolinea TEXT']) {
     try {
       await env.DB.prepare(`ALTER TABLE estadisticas ADD COLUMN ${columna}`).run()
     } catch (err) {
@@ -274,6 +274,38 @@ export function resumenDe(fila) {
  * a nadie. Y no gasta ni una unidad del proveedor: todo sale de lo que ya
  * teníamos guardado.
  */
+/**
+ * Apunta de quién es cada vuelo, con el nombre que da el proveedor.
+ *
+ * POR QUÉ ASÍ Y NO ADIVINANDO EL PREFIJO: de «NT» se puede deducir Binter
+ * mirando una tabla, pero de «ZN», «WT» o «RS» no sin arriesgarse a
+ * equivocarse, y una web que dice «Iberia llega tarde» cuando era otra
+ * aerolínea no es un fallo pequeño: es señalar a una empresa por algo que
+ * no ha hecho. Así que solo se publica el nombre que manda el proveedor.
+ *
+ * No cuesta nada: el descubrimiento de la siembra ya trae el nombre en la
+ * misma respuesta que usamos para ver qué vuelos hay.
+ */
+export async function apuntarAerolineas(env, vuelos) {
+  const conNombre = vuelos.filter((v) => v.vuelo && v.aerolinea)
+  if (!conNombre.length) return 0
+  try {
+    await asegurarEstadisticas(env)
+    await env.DB.batch(
+      conNombre.map((v) =>
+        env.DB.prepare(
+          'UPDATE estadisticas SET aerolinea = ? WHERE vuelo = ? AND (aerolinea IS NULL OR aerolinea != ?)',
+        ).bind(v.aerolinea, v.vuelo, v.aerolinea),
+      ),
+    )
+    return conNombre.length
+  } catch (err) {
+    // Que no se pueda apuntar el nombre no puede tumbar una siembra.
+    console.warn('[isitlate] no se pudieron apuntar aerolíneas:', err.message)
+    return 0
+  }
+}
+
 export async function consolidarYCaducar(env, hoy = new Date()) {
   if (!hayBaseDeDatos(env)) return { consolidadas: 0, borradas: 0 }
   try {

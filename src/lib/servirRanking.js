@@ -14,8 +14,14 @@
  */
 import { reescribirMeta, escaparTexto } from './vistaPrevia.js'
 import { vuelosPublicables } from './servirPuntualidad.js'
-import { CLASIFICACIONES, clasificacionPorSlug, construirLista } from './rankings.js'
-import { clasificacionComoHtml, indiceClasificacionesComoHtml, datosClasificacion, tituloDe } from './rankingHtml.js'
+import {
+  CLASIFICACIONES, clasificacionPorSlug, construirLista,
+  CLASIFICACIONES_AEROLINEA, clasificacionAerolineaPorSlug, construirListaAerolineas,
+} from './rankings.js'
+import {
+  clasificacionComoHtml, indiceClasificacionesComoHtml, datosClasificacion, tituloDe,
+  clasificacionAerolineasComoHtml, datosAerolineas, tituloAerolineaDe,
+} from './rankingHtml.js'
 import copyEs from '../i18n/es.js'
 import copyEn from '../i18n/en.js'
 
@@ -27,9 +33,17 @@ const IDIOMAS = {
 /** Qué clasificaciones tienen hoy datos para publicarse. */
 export async function clasificacionesPublicables(env) {
   const resumenes = await vuelosPublicables(env)
-  return CLASIFICACIONES.map((c) => ({ c, lista: construirLista(c, resumenes) }))
+  const deVuelos = CLASIFICACIONES
+    .map((c) => ({ c, lista: construirLista(c, resumenes) }))
     .filter(({ lista }) => lista)
     .map(({ c, lista }) => ({ id: c.id, slug: c.slug, lista }))
+  // Las de aerolínea van en la misma lista: para el sitemap y el índice son
+  // lo mismo, una página que hoy tiene datos o no los tiene.
+  const deAerolineas = CLASIFICACIONES_AEROLINEA
+    .map((c) => ({ c, lista: construirListaAerolineas(c, resumenes) }))
+    .filter(({ lista }) => lista)
+    .map(({ c, lista }) => ({ id: c.id, slug: c.slug, lista, deAerolineas: true }))
+  return [...deVuelos, ...deAerolineas]
 }
 
 export async function servirRanking({ request, env, params }, idioma = 'es') {
@@ -62,7 +76,11 @@ export async function servirRanking({ request, env, params }, idioma = 'es') {
     const c = copy.clasificacion
 
     if (!slug) {
-      const disponibles = (await clasificacionesPublicables(env)).map((d) => ({ id: d.id, slug: d.slug[lang] }))
+      const disponibles = (await clasificacionesPublicables(env)).map((d) => ({
+        id: d.id,
+        slug: d.slug[lang],
+        titulo: d.deAerolineas ? tituloAerolineaDe(d.id, copy) : tituloDe(d.id, copy),
+      }))
       return pagina(
         montar(
           reescribirMeta(html, {
@@ -75,6 +93,31 @@ export async function servirRanking({ request, env, params }, idioma = 'es') {
           { tipo: 'indice', idioma, disponibles },
         ),
         disponibles.length > 0,
+      )
+    }
+
+    // ¿Es una de aerolíneas? Se mira antes porque comparten carpeta.
+    const deAerolinea = clasificacionAerolineaPorSlug(slug, lang)
+    if (deAerolinea) {
+      const lista = construirListaAerolineas(deAerolinea, await vuelosPublicables(env))
+      // Sin aerolíneas suficientes no hay comparativa que publicar.
+      if (!lista) return pagina(html, false)
+      const url = sitio ? `${sitio}${base}/${deAerolinea.slug[lang]}` : `${base}/${deAerolinea.slug[lang]}`
+      const titulo = tituloAerolineaDe(lista.id, copy)
+      return pagina(
+        montar(
+          reescribirMeta(html, {
+            titulo: escaparTexto(`${titulo} | IsItLate?`),
+            descripcion: escaparTexto(copy.aerolineas.entradilla.replace('{llegadas}', lista.vuelosMedidos)),
+            canonical: sitio ? url : null,
+            alternas: sitio
+              ? { es: `${sitio}/clasificacion/${deAerolinea.slug.es}`, en: `${sitio}/rankings/${deAerolinea.slug.en}` }
+              : null,
+          }),
+          clasificacionAerolineasComoHtml(lista, copy, idioma),
+          { tipo: 'aerolineas', idioma, lista },
+          datosAerolineas(lista, url, lang, copy),
+        ),
       )
     }
 
