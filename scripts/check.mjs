@@ -1199,6 +1199,35 @@ bloque('El botón de las páginas de puntualidad lleva a algún sitio')
     leer('src/lib/puntualidadHtml.js').includes('href="/?code='), 'botón sin destino')
 }
 
+bloque('Los módulos del servidor cargan de verdad')
+
+{
+  // El 30/12 la siembra contestó 503 «apuntarAerolineas is not defined»: un
+  // reemplazo de texto no encajó, nadie lo comprobó y el import se quedó
+  // fuera. Nada de esto se ejecuta en las pruebas de arriba, así que basta
+  // con importarlos: si falta un símbolo, el import revienta aquí y no en
+  // producción.
+  for (const modulo of [
+    '../src/lib/siembra.js',
+    '../src/lib/servirPuntualidad.js',
+    '../src/lib/servirRanking.js',
+    '../src/lib/servirGuia.js',
+    '../src/lib/registro.js',
+    '../src/lib/flightService.js',
+    '../functions/api/sembrar.js',
+    '../functions/sitemap-vuelos.js',
+  ]) {
+    let cargado = null
+    try {
+      cargado = await import(modulo)
+    } catch (err) {
+      cargado = { __error: err.message }
+    }
+    comprobar(`${modulo.split('/').pop()} carga sin romperse`,
+      cargado && !cargado.__error, cargado?.__error ?? '')
+  }
+}
+
 bloque('Pedir una columna nueva no puede tumbar toda una sección')
 
 {

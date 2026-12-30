@@ -20,7 +20,7 @@ import {
   pedirAlProveedorSinTocar,
   esperarEntreLlamadas,
 } from './flightService.js'
-import { asegurarEstadisticas } from './registro.js'
+import { asegurarEstadisticas, apuntarAerolineas } from './registro.js'
 
 const PUNTUAL_MIN = 15
 const DIAS = 7
