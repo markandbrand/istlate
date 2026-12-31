@@ -76,11 +76,16 @@ direcciones) y, sobre todo, se apuntó el nombre de la aerolínea de 213
 vuelos. Eso sale GRATIS del descubrimiento, que ya estaba pagado, y es lo
 que hace posible la clasificación por aerolínea.
 
-Queda un cabo suelto: 58 vuelos medidos siguen sin aerolínea conocida.
-Son los que se descubrieron desde Madrid y Barcelona, y solo se les pondrá
-nombre volviendo a descubrir desde allí. Descubrir cuesta 6 unidades por
-aeropuerto, así que atribuir esos 58 cuesta 12 unidades en total: conviene
-hacerlo aunque no se siembre nada más desde la península.
+La noche del 31/12/2026 se cerró la tanda: 240 vuelos publicados y 494
+direcciones de vuelo. Tres noches de 654 unidades cada una, y el mes
+termina con unas 450 sin gastar, que es la reserva que queríamos dejar.
+
+Un límite que conviene saber: **a unos 50 vuelos medidos no se les podrá
+poner nunca el nombre de la aerolínea**. El nombre solo llega en el
+descubrimiento, que lee el panel de salidas de HOY; un vuelo sembrado hace
+una semana cuyo horario ya cambió no vuelve a aparecer en ningún panel, y
+no hay forma barata de atribuirlo. La clasificación por aerolínea dice
+cuántos son, en vez de aparentar que los cubre todos.
 
 Y una cosa que no es evidente: los paneles de salidas cambian cada día, así
 que *siempre* aparecerán vuelos nuevos sin sembrar. «Terminado» quiere
